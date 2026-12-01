@@ -141,20 +141,27 @@ export function FaqAndCta() {
           transition={{ duration: 0.85, ease: EASE }}
           className="relative mx-auto max-w-4xl overflow-hidden rounded-t-[220px] rounded-b-3xl bg-teal px-6 pt-20 pb-14 text-center text-cream shadow-2xl sm:px-12 sm:pt-24 sm:pb-16"
         >
-          {/* Raios solares girando atrás do arco */}
-          <motion.div
+          {/* Estrela de Natal em SVG vetorial puro (sem flicker) */}
+          <svg
+            viewBox="0 0 600 600"
             aria-hidden="true"
-            animate={prefersReducedMotion ? undefined : { rotate: 360 }}
-            transition={{ duration: 48, repeat: Infinity, ease: 'linear' }}
-            className="pointer-events-none absolute -top-28 left-1/2 h-[520px] w-[520px] -translate-x-1/2 mix-blend-screen opacity-35"
-            style={{
-              background:
-                'repeating-conic-gradient(from 0deg at 50% 50%, rgba(243,213,143,0.28) 0deg 8deg, rgba(243,213,143,0) 8deg 26deg)',
-              maskImage: 'radial-gradient(circle, rgba(0,0,0,1) 0%, rgba(0,0,0,0) 65%)',
-              WebkitMaskImage:
-                'radial-gradient(circle, rgba(0,0,0,1) 0%, rgba(0,0,0,0) 65%)',
-            }}
-          />
+            className="animate-slow-spin pointer-events-none absolute -top-36 left-1/2 h-[520px] w-[520px] -translate-x-1/2 opacity-22"
+          >
+            <g transform="translate(300,300)" stroke="#f6dfa0" strokeLinecap="round">
+              {Array.from({ length: 16 }).map((_, i) => (
+                <line
+                  key={i}
+                  x1="0"
+                  y1="-35"
+                  x2="0"
+                  y2={i % 2 === 0 ? '-240' : '-170'}
+                  strokeWidth={i % 2 === 0 ? '2' : '1'}
+                  strokeOpacity={i % 2 === 0 ? '0.7' : '0.35'}
+                  transform={`rotate(${i * 22.5})`}
+                />
+              ))}
+            </g>
+          </svg>
 
           <AmbientSunParticles />
 

@@ -8,14 +8,16 @@
   --color-brown: #68311f;
   --color-deep-brown: #452217;
   --color-muted: #6c5848;
-  --color-teal: #075f61;
-  --color-teal-dark: #064b4c;
+  --color-teal: #144d3c;
+  --color-teal-dark: #0d362a;
   --color-sage: #dce7dc;
   --color-sage-border: #bfd1bf;
-  --color-leaf: #486d2c;
+  --color-leaf: #2e5e3e;
   --color-gold: #eac46c;
-  --color-gold-light: #f3d58f;
+  --color-gold-light: #f6dfa0;
   --color-ochre: #965b13;
+  --color-crimson: #8f1d2c;
+  --color-crimson-dark: #6d1420;
 
   --font-display: "Cormorant Garamond", Georgia, "Times New Roman", serif;
   --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -47,7 +49,7 @@
   button:focus-visible,
   input:focus-visible,
   select:focus-visible {
-    outline: 2px solid var(--color-teal);
+    outline: 2px solid var(--color-crimson);
     outline-offset: 3px;
   }
 }
@@ -55,19 +57,19 @@
 /* Marquee bidirecional contínuo */
 @keyframes marquee-scroll {
   0% {
-    transform: translateX(0%);
+    transform: translate3d(0%, 0, 0);
   }
   100% {
-    transform: translateX(-50%);
+    transform: translate3d(-50%, 0, 0);
   }
 }
 
 @keyframes marquee-reverse {
   0% {
-    transform: translateX(-50%);
+    transform: translate3d(-50%, 0, 0);
   }
   100% {
-    transform: translateX(0%);
+    transform: translate3d(0%, 0, 0);
   }
 }
 
@@ -88,6 +90,61 @@
   animation-play-state: paused;
 }
 
+/* Neve suave 100% CSS GPU (zero flicker) */
+@keyframes snowfall {
+  0% {
+    transform: translate3d(0, -10vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: var(--flake-opacity, 0.75);
+  }
+  90% {
+    opacity: var(--flake-opacity, 0.75);
+  }
+  100% {
+    transform: translate3d(var(--flake-drift, 32px), 108vh, 0) rotate(360deg);
+    opacity: 0;
+  }
+}
+
+.snowflake {
+  animation: snowfall var(--flake-duration, 14s) linear var(--flake-delay, 0s) infinite;
+  will-change: transform, opacity;
+}
+
+/* Rotação suave de raios SVG (100% GPU, sem flicker) */
+@keyframes slow-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-slow-spin {
+  animation: slow-spin 36s linear infinite;
+  will-change: transform;
+}
+
+/* Luzinhas de Natal piscando suavemente */
+@keyframes fairy-glow {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
+
+.fairy-bulb {
+  animation: fairy-glow var(--bulb-duration, 3s) ease-in-out var(--bulb-delay, 0s) infinite;
+}
+
 /* Brilho dourado líquido correndo dentro das letras */
 @keyframes gold-shimmer {
   0% {
@@ -106,7 +163,7 @@
   background-image: linear-gradient(
     110deg,
     #eac46c 0%,
-    #fff4d2 30%,
+    #fff5d6 30%,
     #d49b3b 55%,
     #fff0c2 78%,
     #eac46c 100%
@@ -122,11 +179,11 @@
   padding-right: 0.06em;
   background-image: linear-gradient(
     110deg,
-    #8c5010 0%,
-    #d59a38 32%,
-    #7a420d 58%,
-    #e2b254 80%,
-    #8c5010 100%
+    #8f1d2c 0%,
+    #d59a38 35%,
+    #8f1d2c 65%,
+    #e2b254 88%,
+    #8f1d2c 100%
   );
   background-size: 240% auto;
   -webkit-background-clip: text;
@@ -172,6 +229,9 @@
   }
   .animate-marquee,
   .animate-marquee-reverse,
+  .snowflake,
+  .animate-slow-spin,
+  .fairy-bulb,
   .text-gold-shimmer,
   .text-ochre-shimmer,
   .btn-shine::after {

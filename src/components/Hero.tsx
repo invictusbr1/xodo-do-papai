@@ -73,30 +73,33 @@ export function Hero({ onOpenPhoto }: HeroProps) {
         </motion.div>
       )}
 
-      {/* Gradiente profundo quente */}
+      {/* Gradiente natalino quente profundo (verde-pinheiro + bordô + dourado) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-br from-[#23140e]/90 via-deep-brown/75 to-[#073a3b]/75"
+        className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-br from-[#0e2a21]/92 via-[#2a1514]/80 to-[#4a121b]/75"
       />
 
-      {/* Raios solares contínuos girando suavemente */}
-      <motion.div
+      {/* Raios solares/estrela de Natal em SVG vetorial puro (100% GPU, sem piscar) */}
+      <svg
+        viewBox="0 0 600 600"
         aria-hidden="true"
-        animate={
-          prefersReducedMotion
-            ? undefined
-            : { opacity: [0.22, 0.4, 0.22], rotate: [0, 14, 0] }
-        }
-        transition={{ duration: 14, repeat: Infinity, ease: 'easeInOut' }}
-        className="pointer-events-none absolute -top-1/3 right-0 z-10 h-[95vmax] w-[95vmax] mix-blend-screen"
-        style={{
-          background:
-            'repeating-conic-gradient(from 15deg at 50% 50%, rgba(255,235,178,0.18) 0deg 7deg, rgba(255,235,178,0) 7deg 28deg)',
-          maskImage: 'radial-gradient(circle, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0) 58%)',
-          WebkitMaskImage:
-            'radial-gradient(circle, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0) 58%)',
-        }}
-      />
+        className="animate-slow-spin pointer-events-none absolute -top-44 -right-32 z-10 h-[680px] w-[680px] opacity-20"
+      >
+        <g transform="translate(300,300)" stroke="#f6dfa0" strokeLinecap="round">
+          {Array.from({ length: 16 }).map((_, i) => (
+            <line
+              key={i}
+              x1="0"
+              y1="-40"
+              x2="0"
+              y2={i % 2 === 0 ? '-265' : '-185'}
+              strokeWidth={i % 2 === 0 ? '2' : '1'}
+              strokeOpacity={i % 2 === 0 ? '0.65' : '0.35'}
+              transform={`rotate(${i * 22.5})`}
+            />
+          ))}
+        </g>
+      </svg>
 
       {/* Partículas douradas flutuantes */}
       <AmbientSunParticles />
@@ -114,9 +117,9 @@ export function Hero({ onOpenPhoto }: HeroProps) {
               <MapPin className="h-3.5 w-3.5 text-gold-light" aria-hidden="true" />
               {BRAND.locationShort}
             </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-gold/35 bg-gold/12 px-3.5 py-1.5 text-xs font-medium text-gold-light backdrop-blur-md">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-gold/45 bg-crimson/85 px-3.5 py-1.5 text-xs font-semibold text-gold-light shadow-sm backdrop-blur-md">
               <Sparkles className="h-3 w-3 text-gold-light" aria-hidden="true" />
-              Diárias · Temporadas · Eventos
+              🎄 Natal · Confraternizações · Fim de Ano
             </span>
           </motion.div>
 

@@ -1,12 +1,12 @@
 import { MARQUEE_ITEMS } from '../data/siteData';
 
 const SECOND_ROW = [
+  '🎄 NATAL NO XODÓ DO PAPAI',
+  'CONFRATERNIZAÇÕES DE FIM DE ANO',
   'PISCINA & PALMEIRAS',
   'JARDINS TROPICAIS',
   'SINUCA & CONVERSA',
-  'VARANDA AO ENTARDECER',
   'XERÉM · DUQUE DE CAXIAS',
-  'DÁ VONTADE DE FICAR MAIS UM POUCO',
 ] as const;
 
 export function MarqueeBand() {

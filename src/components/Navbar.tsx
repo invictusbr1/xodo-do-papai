@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { motion, useScroll, useSpring, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { ArrowUpRight, Menu, X } from 'lucide-react';
-import { BRAND, buildWhatsAppUrl } from '../data/siteData';
+import { buildWhatsAppUrl } from '../data/siteData';
 import { MagneticButton } from './MotionPrimitives';
+import { ChristmasGarland } from './ChristmasAtmosphere';
 
 const NAV_LINKS = [
   { href: '#fotos', label: 'Descubra o espaço' },
@@ -22,23 +23,29 @@ export function Navbar() {
 
   return (
     <header className="sticky top-0 z-40">
-      {/* Barra superior em verde-petróleo */}
-      <div className="bg-teal px-4 py-2 text-center text-xs font-medium tracking-wide text-cream/95 sm:text-[13px]">
-        <p className="mx-auto max-w-6xl truncate">{BRAND.topBarText}</p>
+      {/* Barra superior natalina em bordô elegante */}
+      <div className="bg-crimson px-4 py-2 text-center text-xs font-medium tracking-wide text-cream sm:text-[13px]">
+        <p className="mx-auto max-w-6xl truncate">
+          🎄 Especial de Natal &amp; Fim de Ano · Consulte datas para confraternizações,
+          Natal e Réveillon em Xerém, RJ
+        </p>
       </div>
+
+      {/* Cordão de luzinhas natalinas */}
+      <ChristmasGarland />
 
       {/* Navegação principal */}
       <nav
         aria-label="Navegação principal"
-        className="border-b border-sand-border/80 bg-cream/90 backdrop-blur-md"
+        className="border-b border-sand-border/80 bg-cream/92 backdrop-blur-md"
       >
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-6 lg:px-8">
           <a
             href="#inicio"
             className="group inline-flex flex-col leading-none focus-visible:rounded-md"
           >
-            <span className="text-[10px] font-semibold tracking-[0.28em] text-muted uppercase transition-all duration-300 group-hover:tracking-[0.36em]">
-              Espaço
+            <span className="text-[10px] font-semibold tracking-[0.28em] text-crimson uppercase transition-all duration-300 group-hover:tracking-[0.34em]">
+              Espaço · Edição de Natal
             </span>
             <span className="font-display text-2xl font-semibold tracking-tight text-ink sm:text-[28px]">
               Xodó{' '}
@@ -47,37 +54,39 @@ export function Navbar() {
                 aria-hidden="true"
                 animate={prefersReducedMotion ? undefined : { rotate: 360 }}
                 transition={{ duration: 16, repeat: Infinity, ease: 'linear' }}
-                className="ml-1 inline-block align-top text-base text-ochre"
+                className="ml-1 inline-block align-top text-base text-crimson"
               >
                 ✳
               </motion.span>
             </span>
           </a>
 
-          {/* Links Desktop com sublinhado líquido */}
+          {/* Links Desktop */}
           <div className="hidden items-center gap-8 md:flex">
             {NAV_LINKS.map((link) => (
               <a
                 key={link.href}
                 href={link.href}
-                className="group relative py-1 text-sm font-medium text-ink/85 transition-colors hover:text-teal"
+                className="group relative py-1 text-sm font-medium text-ink/85 transition-colors hover:text-crimson"
               >
                 <span>{link.label}</span>
                 <span
                   aria-hidden="true"
-                  className="absolute inset-x-0 bottom-0 h-[2px] origin-left scale-x-0 rounded-full bg-gradient-to-r from-teal to-ochre transition-transform duration-300 ease-out group-hover:scale-x-100"
+                  className="absolute inset-x-0 bottom-0 h-[2px] origin-left scale-x-0 rounded-full bg-gradient-to-r from-crimson to-gold transition-transform duration-300 ease-out group-hover:scale-x-100"
                 />
               </a>
             ))}
 
-            <MagneticButton strength={0.22}>
+            <MagneticButton strength={0.2}>
               <a
-                href={buildWhatsAppUrl()}
+                href={buildWhatsAppUrl(
+                  'Olá! Vim pelo site de Natal do Espaço Xodó do Papai e gostaria de consultar datas para confraternização, Natal ou fim de ano.'
+                )}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn-shine inline-flex items-center gap-1.5 rounded-full bg-teal px-5 py-2.5 text-sm font-semibold text-cream shadow-sm transition-all duration-200 hover:bg-teal-dark hover:shadow-md"
+                className="btn-shine inline-flex items-center gap-1.5 rounded-full bg-crimson px-5 py-2.5 text-sm font-semibold text-cream shadow-sm transition-colors hover:bg-crimson-dark hover:shadow-md"
               >
-                Consultar datas
+                Datas de Natal
                 <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
               </a>
             </MagneticButton>
@@ -95,14 +104,14 @@ export function Navbar() {
           </button>
         </div>
 
-        {/* Barra de progresso de leitura */}
+        {/* Barra de progresso natalina */}
         <motion.div
           style={{ scaleX }}
           aria-hidden="true"
-          className="h-[3px] origin-left bg-gradient-to-r from-teal via-ochre to-gold"
+          className="h-[3px] origin-left bg-gradient-to-r from-crimson via-gold to-teal"
         />
 
-        {/* Menu Mobile animado */}
+        {/* Menu Mobile */}
         <AnimatePresence>
           {mobileOpen && (
             <motion.div
@@ -124,13 +133,15 @@ export function Navbar() {
                   </a>
                 ))}
                 <a
-                  href={buildWhatsAppUrl()}
+                  href={buildWhatsAppUrl(
+                    'Olá! Vim pelo site de Natal do Espaço Xodó do Papai e gostaria de consultar datas para Natal ou fim de ano.'
+                  )}
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => setMobileOpen(false)}
-                  className="btn-shine mt-2 inline-flex items-center justify-center gap-2 rounded-full bg-teal px-5 py-3 text-sm font-semibold text-cream shadow-sm hover:bg-teal-dark"
+                  className="btn-shine mt-2 inline-flex items-center justify-center gap-2 rounded-full bg-crimson px-5 py-3 text-sm font-semibold text-cream shadow-sm hover:bg-crimson-dark"
                 >
-                  Consultar datas no WhatsApp
+                  Consultar datas de Natal no WhatsApp
                   <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                 </a>
               </div>

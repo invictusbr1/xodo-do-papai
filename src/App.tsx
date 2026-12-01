@@ -10,6 +10,7 @@ import { PlanningSection } from './components/PlanningSection';
 import { FaqAndCta } from './components/FaqAndCta';
 import { PhotoLightbox } from './components/PhotoLightbox';
 import { CursorAura, MagneticButton } from './components/MotionPrimitives';
+import { ChristmasSnowfall } from './components/ChristmasAtmosphere';
 import { PHOTOS, buildWhatsAppUrl, type PhotoItem } from './data/siteData';
 
 export function App() {
@@ -18,6 +19,7 @@ export function App() {
   return (
     <MotionConfig reducedMotion="user">
       <IntroCurtain />
+      <ChristmasSnowfall />
       <CursorAura />
 
       <div className="min-h-screen bg-cream text-ink">

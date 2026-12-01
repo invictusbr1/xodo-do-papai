@@ -5,10 +5,11 @@ import { PLANNING_STEPS, buildWhatsAppUrl } from '../data/siteData';
 import { KineticText, MagneticButton, TiltCard3D } from './MotionPrimitives';
 
 const FORMAT_OPTIONS = [
-  'Diária',
+  '🎄 Natal / Confraternização',
+  '🥂 Réveillon / Fim de Ano',
   'Fim de semana (Sex–Dom)',
+  'Diária',
   'Festa / Evento',
-  'Temporada',
 ] as const;
 
 const EASE = [0.22, 1, 0.36, 1] as const;
@@ -16,7 +17,7 @@ const EASE = [0.22, 1, 0.36, 1] as const;
 export function PlanningSection() {
   const prefersReducedMotion = useReducedMotion();
   const [selectedFormat, setSelectedFormat] = useState<(typeof FORMAT_OPTIONS)[number]>(
-    'Fim de semana (Sex–Dom)'
+    '🎄 Natal / Confraternização'
   );
   const [desiredDate, setDesiredDate] = useState('');
   const [guests, setGuests] = useState('');

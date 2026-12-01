@@ -8,6 +8,12 @@ import {
   type ChapterId,
   type PhotoItem,
 } from '../data/siteData';
+import {
+  AmbientSunParticles,
+  KineticText,
+  MagneticButton,
+  TiltCard3D,
+} from './MotionPrimitives';
 
 interface GallerySectionProps {
   onOpenPhoto: (photo: PhotoItem) => void;
@@ -34,7 +40,7 @@ export function GallerySection({ onOpenPhoto }: GallerySectionProps) {
   const sunsetImgY = useTransform(
     sunsetProgress,
     [0, 1],
-    prefersReducedMotion ? [0, 0] : [-22, 22]
+    prefersReducedMotion ? [0, 0] : [-26, 26]
   );
 
   const visibleChapters =
@@ -44,33 +50,46 @@ export function GallerySection({ onOpenPhoto }: GallerySectionProps) {
   return (
     <section id="fotos" className="px-4 py-20 sm:px-6 sm:py-28 lg:px-8">
       <div className="mx-auto max-w-6xl">
-        {/* Introdução da Galeria */}
-        <motion.div
-          initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.3 }}
-          transition={{ duration: 0.65, ease: EASE }}
-          className="flex flex-col justify-between gap-6 md:flex-row md:items-end"
-        >
+        {/* Introdução da Galeria com Letras 3D */}
+        <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div className="max-w-2xl">
-            <p className="text-xs font-semibold tracking-[0.22em] text-ochre uppercase">
+            <motion.p
+              initial={prefersReducedMotion ? false : { opacity: 0, letterSpacing: '0.4em' }}
+              whileInView={{ opacity: 1, letterSpacing: '0.22em' }}
+              viewport={{ once: true, amount: 0.3 }}
+              transition={{ duration: 0.75, ease: EASE }}
+              className="text-xs font-semibold text-ochre uppercase"
+            >
               Conheça o Xodó, foto a foto
-            </p>
+            </motion.p>
             <h2 className="mt-2 font-display text-4xl leading-tight font-semibold text-ink sm:text-5xl">
-              Primeiro você olha. Depois,{' '}
-              <em className="font-normal text-ochre italic">já se imagina aqui.</em>
+              <KineticText text="Primeiro você olha. Depois," stagger={0.02} />{' '}
+              <em className="font-normal italic">
+                <KineticText
+                  text="já se imagina aqui."
+                  delay={0.35}
+                  stagger={0.024}
+                  className="text-ochre-shimmer"
+                />
+              </em>
             </h2>
-            <p className="mt-3 text-base text-muted">
-              Todas as fotos são reais do nosso espaço em Xerém. Explore cada capítulo ou
-              clique em qualquer imagem para ampliar.
-            </p>
+            <motion.p
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.3 }}
+              transition={{ duration: 0.65, delay: 0.25, ease: EASE }}
+              className="mt-3 text-base text-muted"
+            >
+              Todas as fotos são reais do nosso espaço em Xerém. Passe o mouse para
+              sentir o relevo 3D ou clique em qualquer imagem para ampliar.
+            </motion.p>
           </div>
 
           {/* Filtros interativos com indicador spring */}
           <div
             role="tablist"
             aria-label="Filtrar capítulos da galeria"
-            className="inline-flex flex-wrap gap-1.5 rounded-full border border-sand-border bg-sand/80 p-1.5"
+            className="inline-flex shrink-0 flex-wrap gap-1.5 rounded-2xl border border-sand-border bg-sand/80 p-1.5 lg:flex-nowrap lg:rounded-full"
           >
             {FILTER_TABS.map((tab) => {
               const isActive = activeTab === tab.id;
@@ -81,14 +100,14 @@ export function GallerySection({ onOpenPhoto }: GallerySectionProps) {
                   role="tab"
                   aria-selected={isActive}
                   onClick={() => setActiveTab(tab.id)}
-                  className={`relative rounded-full px-4 py-2 text-xs font-semibold transition-colors sm:text-sm ${
+                  className={`relative whitespace-nowrap rounded-full px-4 py-2 text-xs font-semibold transition-colors sm:text-sm ${
                     isActive ? 'text-cream' : 'text-ink/80 hover:text-ink'
                   }`}
                 >
                   {isActive && (
                     <motion.span
                       layoutId="gallery-active-pill"
-                      transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+                      transition={{ type: 'spring', stiffness: 380, damping: 30 }}
                       className="absolute inset-0 rounded-full bg-teal shadow-sm"
                     />
                   )}
@@ -97,7 +116,7 @@ export function GallerySection({ onOpenPhoto }: GallerySectionProps) {
               );
             })}
           </div>
-        </motion.div>
+        </div>
 
         {/* Capítulos Fotográficos */}
         <div className="mt-16 space-y-24">
@@ -106,30 +125,41 @@ export function GallerySection({ onOpenPhoto }: GallerySectionProps) {
 
             return (
               <div key={chapter.id} className="space-y-8">
-                <motion.div
-                  initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.25 }}
-                  transition={{ duration: 0.65, ease: EASE }}
-                  className="grid gap-4 border-t border-sand-border pt-8 md:grid-cols-12 md:items-end"
-                >
+                <div className="grid gap-4 border-t border-sand-border pt-8 md:grid-cols-12 md:items-end">
                   <div className="md:col-span-7">
-                    <p className="text-xs font-semibold tracking-[0.22em] text-leaf uppercase">
+                    <motion.p
+                      initial={prefersReducedMotion ? false : { opacity: 0, x: -16 }}
+                      whileInView={{ opacity: 1, x: 0 }}
+                      viewport={{ once: true, amount: 0.25 }}
+                      transition={{ duration: 0.6, ease: EASE }}
+                      className="text-xs font-semibold tracking-[0.22em] text-leaf uppercase"
+                    >
                       {chapter.eyebrow}
-                    </p>
+                    </motion.p>
                     <h3 className="mt-2 font-display text-3xl leading-tight font-semibold text-ink sm:text-4xl">
-                      {chapter.title}{' '}
-                      <em className="font-normal text-ochre italic">
-                        {chapter.highlight}
+                      <KineticText text={chapter.title} stagger={0.022} />{' '}
+                      <em className="font-normal italic">
+                        <KineticText
+                          text={chapter.highlight}
+                          delay={0.28}
+                          stagger={0.024}
+                          className="text-ochre-shimmer"
+                        />
                       </em>
                     </h3>
                   </div>
-                  <p className="text-sm leading-relaxed text-muted md:col-span-5 sm:text-base">
+                  <motion.p
+                    initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.25 }}
+                    transition={{ duration: 0.65, delay: 0.2, ease: EASE }}
+                    className="text-sm leading-relaxed text-muted md:col-span-5 sm:text-base"
+                  >
                     {chapter.description}
-                  </p>
-                </motion.div>
+                  </motion.p>
+                </div>
 
-                {/* Grid editorial assimétrico com scale-settle reveal */}
+                {/* Grid editorial assimétrico com Clip-Path Reveal + TiltCard3D */}
                 <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-12">
                   {chapterPhotos.map((photo, idx) => {
                     const isFeature =
@@ -152,63 +182,79 @@ export function GallerySection({ onOpenPhoto }: GallerySectionProps) {
                           : 'aspect-[4/3]';
 
                     return (
-                      <motion.figure
+                      <motion.div
                         key={photo.id}
-                        initial={prefersReducedMotion ? false : { opacity: 0, y: 28 }}
-                        whileInView={{ opacity: 1, y: 0 }}
+                        initial={
+                          prefersReducedMotion
+                            ? false
+                            : {
+                                opacity: 0,
+                                y: 34,
+                                clipPath: 'inset(12% 0% 12% 0% round 24px)',
+                              }
+                        }
+                        whileInView={{
+                          opacity: 1,
+                          y: 0,
+                          clipPath: 'inset(0% 0% 0% 0% round 16px)',
+                        }}
                         viewport={{ once: true, amount: 0.16 }}
                         transition={{
-                          duration: 0.7,
+                          duration: 0.85,
                           delay: idx * 0.08,
                           ease: EASE,
                         }}
-                        className={`group overflow-hidden rounded-2xl border border-sand-border/80 bg-sand/60 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl ${colSpan}`}
+                        className={colSpan}
                       >
-                        <button
-                          type="button"
-                          onClick={() => onOpenPhoto(photo)}
-                          aria-label={`Ampliar foto ${photo.number}: ${photo.caption}`}
-                          className="relative block w-full overflow-hidden text-left"
-                        >
-                          <div className={`w-full overflow-hidden ${aspectClass}`}>
-                            <motion.img
-                              initial={prefersReducedMotion ? false : { scale: 1.09 }}
-                              whileInView={{ scale: 1 }}
-                              viewport={{ once: true, amount: 0.16 }}
-                              transition={{ duration: 1.05, ease: EASE }}
-                              src={photo.src}
-                              alt={photo.alt}
-                              loading="lazy"
-                              className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                            />
-                          </div>
+                        <TiltCard3D intensity={6} className="h-full rounded-2xl">
+                          <figure className="group h-full overflow-hidden rounded-2xl border border-sand-border/80 bg-sand/60 shadow-sm transition-shadow duration-300 hover:shadow-2xl">
+                            <button
+                              type="button"
+                              onClick={() => onOpenPhoto(photo)}
+                              aria-label={`Ampliar foto ${photo.number}: ${photo.caption}`}
+                              className="relative block w-full overflow-hidden text-left"
+                            >
+                              <div className={`w-full overflow-hidden ${aspectClass}`}>
+                                <motion.img
+                                  initial={prefersReducedMotion ? false : { scale: 1.12 }}
+                                  whileInView={{ scale: 1 }}
+                                  viewport={{ once: true, amount: 0.16 }}
+                                  transition={{ duration: 1.15, ease: EASE }}
+                                  src={photo.src}
+                                  alt={photo.alt}
+                                  loading="lazy"
+                                  className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                                />
+                              </div>
 
-                          <div
-                            aria-hidden="true"
-                            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-deep-brown/55 via-transparent to-transparent opacity-60 transition-opacity duration-300 group-hover:opacity-85"
-                          />
+                              <div
+                                aria-hidden="true"
+                                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-deep-brown/55 via-transparent to-transparent opacity-60 transition-opacity duration-300 group-hover:opacity-85"
+                              />
 
-                          <span className="absolute top-3.5 left-3.5 rounded-full bg-cream/90 px-3 py-1 text-[11px] font-bold tracking-wider text-ink backdrop-blur-sm">
-                            {photo.number}
-                          </span>
+                              <span className="absolute top-3.5 left-3.5 rounded-full bg-cream/92 px-3 py-1 text-[11px] font-bold tracking-wider text-ink backdrop-blur-sm">
+                                {photo.number}
+                              </span>
 
-                          <span
-                            aria-hidden="true"
-                            className="absolute top-3.5 right-3.5 flex h-9 w-9 scale-90 items-center justify-center rounded-full bg-cream/90 text-ink opacity-0 shadow-sm backdrop-blur-sm transition-all duration-200 group-hover:scale-100 group-hover:opacity-100"
-                          >
-                            <Expand className="h-4 w-4" />
-                          </span>
-                        </button>
+                              <span
+                                aria-hidden="true"
+                                className="absolute top-3.5 right-3.5 flex h-9 w-9 scale-90 items-center justify-center rounded-full bg-cream/92 text-ink opacity-0 shadow-sm backdrop-blur-sm transition-all duration-200 group-hover:scale-100 group-hover:opacity-100"
+                              >
+                                <Expand className="h-4 w-4" />
+                              </span>
+                            </button>
 
-                        <figcaption className="flex items-center justify-between gap-3 px-4 py-3.5">
-                          <span className="text-sm font-medium text-ink">
-                            {photo.caption}
-                          </span>
-                          <span className="shrink-0 text-xs text-muted transition-colors group-hover:text-teal">
-                            Ampliar ↗
-                          </span>
-                        </figcaption>
-                      </motion.figure>
+                            <figcaption className="flex items-center justify-between gap-3 px-4 py-3.5">
+                              <span className="text-sm font-medium text-ink">
+                                {photo.caption}
+                              </span>
+                              <span className="shrink-0 text-xs text-muted transition-colors group-hover:text-teal">
+                                Ampliar ↗
+                              </span>
+                            </figcaption>
+                          </figure>
+                        </TiltCard3D>
+                      </motion.div>
                     );
                   })}
                 </div>
@@ -216,27 +262,29 @@ export function GallerySection({ onOpenPhoto }: GallerySectionProps) {
                 {/* Pausa editorial após o Capítulo 01 */}
                 {chapter.id === 'piscina' && activeTab === 'todos' && (
                   <motion.div
-                    initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
-                    whileInView={{ opacity: 1, y: 0 }}
+                    initial={prefersReducedMotion ? false : { opacity: 0, y: 20, scale: 0.98 }}
+                    whileInView={{ opacity: 1, y: 0, scale: 1 }}
                     viewport={{ once: true, amount: 0.4 }}
-                    transition={{ duration: 0.6, ease: EASE }}
+                    transition={{ duration: 0.65, ease: EASE }}
                     className="flex flex-col items-start justify-between gap-4 rounded-2xl border border-sand-border bg-sand px-6 py-6 sm:flex-row sm:items-center sm:px-8"
                   >
                     <p className="font-display text-2xl font-medium text-ink sm:text-[28px]">
                       Tem coisa boa que começa com um simples{' '}
-                      <em className="text-ochre italic">“vamos?”</em>
+                      <em className="text-ochre-shimmer italic">“vamos?”</em>
                     </p>
-                    <a
-                      href={buildWhatsAppUrl(
-                        'Olá! Vi as fotos da piscina do Espaço Xodó do Papai e gostaria de conhecer as condições e datas disponíveis.'
-                      )}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-teal px-5 py-2.5 text-sm font-semibold text-cream transition-all hover:-translate-y-0.5 hover:bg-teal-dark"
-                    >
-                      Quero conhecer as condições
-                      <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                    </a>
+                    <MagneticButton>
+                      <a
+                        href={buildWhatsAppUrl(
+                          'Olá! Vi as fotos da piscina do Espaço Xodó do Papai e gostaria de conhecer as condições e datas disponíveis.'
+                        )}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="btn-shine inline-flex shrink-0 items-center gap-1.5 rounded-full bg-teal px-5 py-2.5 text-sm font-semibold text-cream transition-colors hover:bg-teal-dark"
+                      >
+                        Quero conhecer as condições
+                        <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                      </a>
+                    </MagneticButton>
                   </motion.div>
                 )}
               </div>
@@ -244,17 +292,18 @@ export function GallerySection({ onOpenPhoto }: GallerySectionProps) {
           })}
         </div>
 
-        {/* Fechamento da Galeria — Foto 12 / 12 (Entardecer com Parallax) */}
+        {/* Fechamento da Galeria — Foto 12 / 12 (Entardecer com Parallax + Partículas) */}
         {sunsetPhoto && (
           <motion.div
             ref={sunsetRef}
-            initial={prefersReducedMotion ? false : { opacity: 0, y: 32 }}
-            whileInView={{ opacity: 1, y: 0 }}
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 36, scale: 0.97 }}
+            whileInView={{ opacity: 1, y: 0, scale: 1 }}
             viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.8, ease: EASE }}
-            className="mt-24 overflow-hidden rounded-3xl border border-sand-border bg-deep-brown text-cream shadow-2xl"
+            transition={{ duration: 0.85, ease: EASE }}
+            className="relative mt-24 overflow-hidden rounded-3xl border border-sand-border bg-deep-brown text-cream shadow-2xl"
           >
-            <div className="grid lg:grid-cols-12">
+            <AmbientSunParticles />
+            <div className="relative z-20 grid lg:grid-cols-12">
               <button
                 type="button"
                 onClick={() => onOpenPhoto(sunsetPhoto)}
@@ -263,11 +312,11 @@ export function GallerySection({ onOpenPhoto }: GallerySectionProps) {
               >
                 <div className="aspect-[16/11] h-full w-full overflow-hidden lg:aspect-auto">
                   <motion.img
-                    style={{ y: sunsetImgY, scale: 1.08 }}
+                    style={{ y: sunsetImgY, scale: 1.09 }}
                     src={sunsetPhoto.src}
                     alt={sunsetPhoto.alt}
                     loading="lazy"
-                    className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
+                    className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-112"
                   />
                 </div>
                 <span className="absolute top-4 left-4 rounded-full bg-gold px-3.5 py-1 text-xs font-bold tracking-wider text-deep-brown shadow">
@@ -280,25 +329,34 @@ export function GallerySection({ onOpenPhoto }: GallerySectionProps) {
                   A última foto. A próxima lembrança.
                 </p>
                 <h3 className="mt-3 font-display text-3xl leading-tight font-semibold text-cream sm:text-4xl">
-                  E quando o céu{' '}
-                  <em className="font-normal text-gold italic">muda de cor…</em>
+                  <KineticText text="E quando o céu" stagger={0.025} />{' '}
+                  <em className="font-normal italic">
+                    <KineticText
+                      text="muda de cor…"
+                      delay={0.32}
+                      stagger={0.028}
+                      className="text-gold-shimmer"
+                    />
+                  </em>
                 </h3>
                 <p className="mt-4 text-sm leading-relaxed text-cream/80 sm:text-base">
                   O mesmo lugar ganha outra luz. E aquela pergunta da primeira foto faz um
                   pouco mais de sentido.
                 </p>
                 <div className="mt-7">
-                  <a
-                    href={buildWhatsAppUrl(
-                      'Olá! Vi todas as fotos do Espaço Xodó do Papai e quero viver um momento aí. Pode me passar disponibilidade e formatos?'
-                    )}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 rounded-full bg-gold px-6 py-3.5 text-sm font-bold text-deep-brown shadow-md transition-all hover:-translate-y-0.5 hover:bg-gold-light"
-                  >
-                    Quero viver um momento aqui
-                    <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                  </a>
+                  <MagneticButton>
+                    <a
+                      href={buildWhatsAppUrl(
+                        'Olá! Vi todas as fotos do Espaço Xodó do Papai e quero viver um momento aí. Pode me passar disponibilidade e formatos?'
+                      )}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn-shine inline-flex items-center gap-2 rounded-full bg-gold px-6 py-3.5 text-sm font-bold text-deep-brown shadow-md transition-colors hover:bg-gold-light"
+                    >
+                      Quero viver um momento aqui
+                      <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                    </a>
+                  </MagneticButton>
                   <p className="mt-4 text-xs leading-relaxed text-cream/65">
                     Conte o período que você imagina. A equipe informa disponibilidade,
                     formatos e o que está incluído.

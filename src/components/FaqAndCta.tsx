@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { ArrowUpRight, ChevronDown, Instagram, MapPin, Phone, ShieldCheck, X } from 'lucide-react';
 import { BRAND, FAQ_ITEMS, buildWhatsAppUrl } from '../data/siteData';
+import { AmbientSunParticles, KineticText, MagneticButton } from './MotionPrimitives';
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -15,26 +16,39 @@ export function FaqAndCta() {
       {/* Seção FAQ */}
       <section id="duvidas" className="px-4 py-20 sm:px-6 sm:py-28 lg:px-8">
         <div className="mx-auto grid max-w-6xl gap-12 lg:grid-cols-12">
-          <motion.div
-            initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.3 }}
-            transition={{ duration: 0.6, ease: EASE }}
-            className="lg:col-span-5"
-          >
-            <p className="text-xs font-semibold tracking-[0.22em] text-ochre uppercase">
+          <div className="lg:col-span-5">
+            <motion.p
+              initial={prefersReducedMotion ? false : { opacity: 0, letterSpacing: '0.38em' }}
+              whileInView={{ opacity: 1, letterSpacing: '0.22em' }}
+              viewport={{ once: true, amount: 0.3 }}
+              transition={{ duration: 0.7, ease: EASE }}
+              className="text-xs font-semibold text-ochre uppercase"
+            >
               Para transformar vontade em plano
-            </p>
+            </motion.p>
             <h2 className="mt-2 font-display text-4xl leading-tight font-semibold text-ink sm:text-5xl">
-              Antes de vir,{' '}
-              <em className="font-normal text-ochre italic">vamos conversar.</em>
+              <KineticText text="Antes de vir," stagger={0.025} />{' '}
+              <em className="font-normal italic">
+                <KineticText
+                  text="vamos conversar."
+                  delay={0.28}
+                  stagger={0.026}
+                  className="text-ochre-shimmer"
+                />
+              </em>
             </h2>
             <p className="mt-4 text-sm leading-relaxed text-muted sm:text-base">
               Separamos as principais dúvidas sobre datas, formatos e visitas ao Espaço
               Xodó do Papai em Xerém.
             </p>
 
-            <div className="mt-7 flex flex-col gap-3 rounded-2xl border border-sand-border bg-sand/70 p-5 text-sm">
+            <motion.div
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.3 }}
+              transition={{ duration: 0.65, delay: 0.2, ease: EASE }}
+              className="mt-7 flex flex-col gap-3 rounded-2xl border border-sand-border bg-sand/70 p-5 text-sm"
+            >
               <div className="flex items-start gap-3">
                 <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-teal" aria-hidden="true" />
                 <div>
@@ -63,8 +77,8 @@ export function FaqAndCta() {
                   <span className="font-normal text-muted">{BRAND.followersBadge}</span>
                 </a>
               </div>
-            </div>
-          </motion.div>
+            </motion.div>
+          </div>
 
           {/* Accordion */}
           <div className="space-y-3 lg:col-span-7">
@@ -73,11 +87,11 @@ export function FaqAndCta() {
               return (
                 <motion.div
                   key={item.question}
-                  initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
-                  whileInView={{ opacity: 1, y: 0 }}
+                  initial={prefersReducedMotion ? false : { opacity: 0, x: 24 }}
+                  whileInView={{ opacity: 1, x: 0 }}
                   viewport={{ once: true, amount: 0.2 }}
-                  transition={{ duration: 0.5, delay: idx * 0.06, ease: EASE }}
-                  className="overflow-hidden rounded-2xl border border-sand-border bg-sand/55 transition-colors hover:border-ochre/45"
+                  transition={{ duration: 0.55, delay: idx * 0.07, ease: EASE }}
+                  className="overflow-hidden rounded-2xl border border-sand-border bg-sand/55 transition-all hover:border-ochre/55 hover:shadow-sm"
                 >
                   <button
                     type="button"
@@ -102,7 +116,7 @@ export function FaqAndCta() {
                         initial={{ height: 0, opacity: 0 }}
                         animate={{ height: 'auto', opacity: 1 }}
                         exit={{ height: 0, opacity: 0 }}
-                        transition={{ duration: 0.28, ease: 'easeInOut' }}
+                        transition={{ duration: 0.3, ease: 'easeInOut' }}
                         className="overflow-hidden"
                       >
                         <p className="border-t border-sand-border/70 px-6 pt-4 pb-6 text-sm leading-relaxed text-muted sm:text-base">
@@ -118,62 +132,87 @@ export function FaqAndCta() {
         </div>
       </section>
 
-      {/* Banner Final em Arco Verde-Petróleo (Assinatura da marca) */}
+      {/* Banner Final em Arco Verde-Petróleo com Raios Solares + Partículas + Letras 3D */}
       <section className="px-4 pb-16 sm:px-6 sm:pb-24 lg:px-8">
         <motion.div
-          initial={prefersReducedMotion ? false : { opacity: 0, y: 28, scale: 0.98 }}
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 36, scale: 0.96 }}
           whileInView={{ opacity: 1, y: 0, scale: 1 }}
           viewport={{ once: true, amount: 0.25 }}
-          transition={{ duration: 0.75, ease: EASE }}
+          transition={{ duration: 0.85, ease: EASE }}
           className="relative mx-auto max-w-4xl overflow-hidden rounded-t-[220px] rounded-b-3xl bg-teal px-6 pt-20 pb-14 text-center text-cream shadow-2xl sm:px-12 sm:pt-24 sm:pb-16"
         >
-          {/* Brilho sutil interno */}
-          <div
+          {/* Raios solares girando atrás do arco */}
+          <motion.div
             aria-hidden="true"
-            className="pointer-events-none absolute -top-24 left-1/2 h-64 w-64 -translate-x-1/2 rounded-full bg-gold/15 blur-3xl"
+            animate={prefersReducedMotion ? undefined : { rotate: 360 }}
+            transition={{ duration: 48, repeat: Infinity, ease: 'linear' }}
+            className="pointer-events-none absolute -top-28 left-1/2 h-[520px] w-[520px] -translate-x-1/2 mix-blend-screen opacity-35"
+            style={{
+              background:
+                'repeating-conic-gradient(from 0deg at 50% 50%, rgba(243,213,143,0.28) 0deg 8deg, rgba(243,213,143,0) 8deg 26deg)',
+              maskImage: 'radial-gradient(circle, rgba(0,0,0,1) 0%, rgba(0,0,0,0) 65%)',
+              WebkitMaskImage:
+                'radial-gradient(circle, rgba(0,0,0,1) 0%, rgba(0,0,0,0) 65%)',
+            }}
           />
 
-          <span
+          <AmbientSunParticles />
+
+          <motion.span
             aria-hidden="true"
-            className="inline-block text-2xl text-gold"
+            animate={prefersReducedMotion ? undefined : { rotate: 360, scale: [1, 1.18, 1] }}
+            transition={{ duration: 10, repeat: Infinity, ease: 'easeInOut' }}
+            className="relative z-20 inline-block text-3xl text-gold drop-shadow-[0_0_14px_rgba(243,213,143,0.85)]"
           >
             ✳
-          </span>
-          <p className="mt-3 text-xs font-semibold tracking-[0.24em] text-gold uppercase">
+          </motion.span>
+          <p className="relative z-20 mt-3 text-xs font-semibold tracking-[0.26em] text-gold uppercase">
             Salvou na memória?
           </p>
-          <h2 className="mx-auto mt-3 max-w-xl font-display text-4xl leading-tight font-semibold text-cream sm:text-5xl lg:text-6xl">
-            O próximo <em className="font-normal text-gold italic">“vamos?”</em> pode ser
-            seu.
+          <h2 className="relative z-20 mx-auto mt-3 max-w-xl font-display text-4xl leading-tight font-semibold text-cream sm:text-5xl lg:text-6xl">
+            <KineticText text="O próximo" stagger={0.025} />{' '}
+            <em className="font-normal italic">
+              <KineticText
+                text="“vamos?”"
+                delay={0.22}
+                stagger={0.03}
+                className="text-gold-shimmer"
+              />
+            </em>{' '}
+            <KineticText text="pode ser seu." delay={0.44} stagger={0.024} />
           </h2>
-          <p className="mx-auto mt-4 max-w-md text-sm leading-relaxed text-cream/85 sm:text-base">
+          <p className="relative z-20 mx-auto mt-4 max-w-md text-sm leading-relaxed text-cream/85 sm:text-base">
             Conte sua ideia. A gente conversa sobre datas, formatos e os próximos passos
             para o seu encontro em Xerém.
           </p>
 
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-3.5">
-            <a
-              href={buildWhatsAppUrl()}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-full bg-gold px-7 py-3.5 text-sm font-bold text-deep-brown shadow-md transition-all hover:-translate-y-0.5 hover:bg-gold-light hover:shadow-lg"
-            >
-              Consultar datas no WhatsApp
-              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-            </a>
-            <a
-              href={BRAND.instagramUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-full border border-cream/35 bg-cream/10 px-6 py-3.5 text-sm font-semibold text-cream backdrop-blur-sm transition-all hover:-translate-y-0.5 hover:border-gold hover:bg-cream/15"
-            >
-              <Instagram className="h-4 w-4" aria-hidden="true" />
-              Ver nosso Instagram
-              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-            </a>
+          <div className="relative z-20 mt-8 flex flex-wrap items-center justify-center gap-3.5">
+            <MagneticButton>
+              <a
+                href={buildWhatsAppUrl()}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-shine inline-flex items-center gap-2 rounded-full bg-gold px-7 py-3.5 text-sm font-bold text-deep-brown shadow-md transition-colors hover:bg-gold-light hover:shadow-lg"
+              >
+                Consultar datas no WhatsApp
+                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+              </a>
+            </MagneticButton>
+            <MagneticButton>
+              <a
+                href={BRAND.instagramUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-full border border-cream/35 bg-cream/10 px-6 py-3.5 text-sm font-semibold text-cream backdrop-blur-sm transition-all hover:border-gold hover:bg-cream/15"
+              >
+                <Instagram className="h-4 w-4" aria-hidden="true" />
+                Ver nosso Instagram
+                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+              </a>
+            </MagneticButton>
           </div>
 
-          <p className="mt-8 text-xs font-medium tracking-wider text-cream/75">
+          <p className="relative z-20 mt-8 text-xs font-medium tracking-wider text-cream/75">
             {BRAND.phoneDisplay} · {BRAND.instagramHandle}
           </p>
         </motion.div>
@@ -184,7 +223,7 @@ export function FaqAndCta() {
         <div className="mx-auto flex max-w-6xl flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <div>
             <p className="font-display text-2xl font-semibold text-ink">
-              Espaço Xodó <em className="font-normal text-ochre italic">do Papai</em> ✳
+              Espaço Xodó <em className="text-ochre-shimmer font-normal italic">do Papai</em> ✳
             </p>
             <p className="mt-1 text-sm text-muted">
               Casas de festas e eventos. Um convite para celebrar em Xerém, RJ.

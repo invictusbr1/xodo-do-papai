@@ -52,6 +52,7 @@
   }
 }
 
+/* Marquee bidirecional contínuo */
 @keyframes marquee-scroll {
   0% {
     transform: translateX(0%);
@@ -61,21 +62,117 @@
   }
 }
 
+@keyframes marquee-reverse {
+  0% {
+    transform: translateX(-50%);
+  }
+  100% {
+    transform: translateX(0%);
+  }
+}
+
 .animate-marquee {
   display: flex;
   width: max-content;
-  animation: marquee-scroll 34s linear infinite;
+  animation: marquee-scroll 30s linear infinite;
 }
 
-.marquee-wrapper:hover .animate-marquee {
+.animate-marquee-reverse {
+  display: flex;
+  width: max-content;
+  animation: marquee-reverse 38s linear infinite;
+}
+
+.marquee-wrapper:hover .animate-marquee,
+.marquee-wrapper:hover .animate-marquee-reverse {
   animation-play-state: paused;
+}
+
+/* Brilho dourado líquido correndo dentro das letras */
+@keyframes gold-shimmer {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.text-gold-shimmer {
+  background-image: linear-gradient(
+    110deg,
+    #eac46c 0%,
+    #fff4d2 30%,
+    #d49b3b 55%,
+    #fff0c2 78%,
+    #eac46c 100%
+  );
+  background-size: 240% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: gold-shimmer 5.5s ease-in-out infinite;
+}
+
+.text-ochre-shimmer {
+  background-image: linear-gradient(
+    110deg,
+    #8c5010 0%,
+    #d59a38 32%,
+    #7a420d 58%,
+    #e2b254 80%,
+    #8c5010 100%
+  );
+  background-size: 240% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: gold-shimmer 6s ease-in-out infinite;
+}
+
+/* Onda de brilho nos botões principais */
+@keyframes btn-shine {
+  0% {
+    transform: translateX(-140%) skewX(-18deg);
+  }
+  45%,
+  100% {
+    transform: translateX(240%) skewX(-18deg);
+  }
+}
+
+.btn-shine {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-shine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.36),
+    transparent
+  );
+  animation: btn-shine 4.2s ease-in-out infinite;
+  pointer-events: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
-  .animate-marquee {
+  .animate-marquee,
+  .animate-marquee-reverse,
+  .text-gold-shimmer,
+  .text-ochre-shimmer,
+  .btn-shine::after {
     animation: none;
   }
 }

@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { motion, useScroll, useSpring, AnimatePresence } from 'framer-motion';
+import { motion, useScroll, useSpring, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { ArrowUpRight, Menu, X } from 'lucide-react';
 import { BRAND, buildWhatsAppUrl } from '../data/siteData';
+import { MagneticButton } from './MotionPrimitives';
 
 const NAV_LINKS = [
   { href: '#fotos', label: 'Descubra o espaço' },
@@ -11,6 +12,7 @@ const NAV_LINKS = [
 
 export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const prefersReducedMotion = useReducedMotion();
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, {
     stiffness: 180,
@@ -35,42 +37,50 @@ export function Navbar() {
             href="#inicio"
             className="group inline-flex flex-col leading-none focus-visible:rounded-md"
           >
-            <span className="text-[10px] font-semibold tracking-[0.28em] text-muted uppercase">
+            <span className="text-[10px] font-semibold tracking-[0.28em] text-muted uppercase transition-all duration-300 group-hover:tracking-[0.36em]">
               Espaço
             </span>
             <span className="font-display text-2xl font-semibold tracking-tight text-ink sm:text-[28px]">
               Xodó{' '}
-              <em className="font-normal text-ochre italic">do Papai</em>
-              <span
+              <em className="text-ochre-shimmer font-normal italic">do Papai</em>
+              <motion.span
                 aria-hidden="true"
-                className="ml-1 inline-block align-top text-base text-ochre transition-transform duration-500 group-hover:rotate-90"
+                animate={prefersReducedMotion ? undefined : { rotate: 360 }}
+                transition={{ duration: 16, repeat: Infinity, ease: 'linear' }}
+                className="ml-1 inline-block align-top text-base text-ochre"
               >
                 ✳
-              </span>
+              </motion.span>
             </span>
           </a>
 
-          {/* Links Desktop */}
+          {/* Links Desktop com sublinhado líquido */}
           <div className="hidden items-center gap-8 md:flex">
             {NAV_LINKS.map((link) => (
               <a
                 key={link.href}
                 href={link.href}
-                className="text-sm font-medium text-ink/85 transition-colors hover:text-teal"
+                className="group relative py-1 text-sm font-medium text-ink/85 transition-colors hover:text-teal"
               >
-                {link.label}
+                <span>{link.label}</span>
+                <span
+                  aria-hidden="true"
+                  className="absolute inset-x-0 bottom-0 h-[2px] origin-left scale-x-0 rounded-full bg-gradient-to-r from-teal to-ochre transition-transform duration-300 ease-out group-hover:scale-x-100"
+                />
               </a>
             ))}
 
-            <a
-              href={buildWhatsAppUrl()}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-full bg-teal px-5 py-2.5 text-sm font-semibold text-cream shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-teal-dark hover:shadow-md"
-            >
-              Consultar datas
-              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-            </a>
+            <MagneticButton strength={0.22}>
+              <a
+                href={buildWhatsAppUrl()}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-shine inline-flex items-center gap-1.5 rounded-full bg-teal px-5 py-2.5 text-sm font-semibold text-cream shadow-sm transition-all duration-200 hover:bg-teal-dark hover:shadow-md"
+              >
+                Consultar datas
+                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+              </a>
+            </MagneticButton>
           </div>
 
           {/* Botão Mobile */}
@@ -89,7 +99,7 @@ export function Navbar() {
         <motion.div
           style={{ scaleX }}
           aria-hidden="true"
-          className="h-[2.5px] origin-left bg-gradient-to-r from-teal via-ochre to-gold"
+          className="h-[3px] origin-left bg-gradient-to-r from-teal via-ochre to-gold"
         />
 
         {/* Menu Mobile animado */}
@@ -118,7 +128,7 @@ export function Navbar() {
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => setMobileOpen(false)}
-                  className="mt-2 inline-flex items-center justify-center gap-2 rounded-full bg-teal px-5 py-3 text-sm font-semibold text-cream shadow-sm transition-colors hover:bg-teal-dark"
+                  className="btn-shine mt-2 inline-flex items-center justify-center gap-2 rounded-full bg-teal px-5 py-3 text-sm font-semibold text-cream shadow-sm hover:bg-teal-dark"
                 >
                   Consultar datas no WhatsApp
                   <ArrowUpRight className="h-4 w-4" aria-hidden="true" />

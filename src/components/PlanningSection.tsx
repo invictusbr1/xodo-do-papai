@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowUpRight, CalendarDays, MessageCircle, Users } from 'lucide-react';
 import { PLANNING_STEPS, buildWhatsAppUrl } from '../data/siteData';
+import { KineticText, MagneticButton, TiltCard3D } from './MotionPrimitives';
 
 const FORMAT_OPTIONS = [
   'Diária',
@@ -36,56 +37,72 @@ export function PlanningSection() {
       className="border-y border-sage-border bg-sage/85 px-4 py-20 sm:px-6 sm:py-28 lg:px-8"
     >
       <div className="mx-auto max-w-6xl">
-        <motion.div
-          initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.25 }}
-          transition={{ duration: 0.65, ease: EASE }}
-          className="max-w-2xl"
-        >
-          <p className="text-xs font-semibold tracking-[0.22em] text-leaf uppercase">
+        <div className="max-w-2xl">
+          <motion.p
+            initial={prefersReducedMotion ? false : { opacity: 0, letterSpacing: '0.38em' }}
+            whileInView={{ opacity: 1, letterSpacing: '0.22em' }}
+            viewport={{ once: true, amount: 0.25 }}
+            transition={{ duration: 0.7, ease: EASE }}
+            className="text-xs font-semibold text-leaf uppercase"
+          >
             Das fotos para a sua ideia
-          </p>
+          </motion.p>
           <h2 className="mt-2 font-display text-4xl leading-tight font-semibold text-ink sm:text-5xl">
-            Agora imagine as{' '}
-            <em className="font-normal text-ochre italic">suas pessoas aqui.</em>
+            <KineticText text="Agora imagine as" stagger={0.024} />{' '}
+            <em className="font-normal italic">
+              <KineticText
+                text="suas pessoas aqui."
+                delay={0.32}
+                stagger={0.025}
+                className="text-ochre-shimmer"
+              />
+            </em>
           </h2>
-          <p className="mt-3 text-base leading-relaxed text-muted">
+          <motion.p
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.25 }}
+            transition={{ duration: 0.65, delay: 0.2, ease: EASE }}
+            className="mt-3 text-base leading-relaxed text-muted"
+          >
             Uma festa, um encontro ou um tempo para reunir quem você gosta? Conte o que
             tem em mente e receba a proposta direto da nossa equipe.
-          </p>
-        </motion.div>
+          </motion.p>
+        </div>
 
-        {/* 3 Passos */}
+        {/* 3 Passos em TiltCard3D */}
         <div className="mt-12 grid gap-6 md:grid-cols-3">
           {PLANNING_STEPS.map((step, idx) => (
             <motion.div
               key={step.number}
-              initial={prefersReducedMotion ? false : { opacity: 0, y: 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 28, rotateX: -12 }}
+              whileInView={{ opacity: 1, y: 0, rotateX: 0 }}
               viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.55, delay: idx * 0.1, ease: EASE }}
-              className="rounded-2xl border border-sage-border bg-cream/90 p-7 shadow-sm transition-transform duration-300 hover:-translate-y-1 hover:shadow-md"
+              transition={{ duration: 0.65, delay: idx * 0.12, ease: EASE }}
             >
-              <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-sage text-sm font-bold text-leaf">
-                {step.number}
-              </span>
-              <h3 className="mt-5 font-display text-2xl font-semibold text-ink">
-                {step.title}
-              </h3>
-              <p className="mt-2.5 text-sm leading-relaxed text-muted">
-                {step.description}
-              </p>
+              <TiltCard3D intensity={7} className="h-full rounded-2xl">
+                <div className="group h-full rounded-2xl border border-sage-border bg-cream/92 p-7 shadow-sm transition-shadow duration-300 hover:shadow-xl">
+                  <span className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-sage text-sm font-bold text-leaf transition-all duration-300 group-hover:scale-110 group-hover:bg-teal group-hover:text-cream">
+                    {step.number}
+                  </span>
+                  <h3 className="mt-5 font-display text-2xl font-semibold text-ink">
+                    {step.title}
+                  </h3>
+                  <p className="mt-2.5 text-sm leading-relaxed text-muted">
+                    {step.description}
+                  </p>
+                </div>
+              </TiltCard3D>
             </motion.div>
           ))}
         </div>
 
-        {/* Montador rápido de consulta para WhatsApp (sem coleta de dados) */}
+        {/* Montador rápido de consulta para WhatsApp */}
         <motion.div
-          initial={prefersReducedMotion ? false : { opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 28, scale: 0.98 }}
+          whileInView={{ opacity: 1, y: 0, scale: 1 }}
           viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: 0.65, ease: EASE }}
+          transition={{ duration: 0.7, ease: EASE }}
           className="mt-10 rounded-3xl border border-sand-border bg-cream p-6 shadow-md sm:p-8 lg:p-10"
         >
           <div className="grid gap-8 lg:grid-cols-12 lg:items-center">
@@ -110,19 +127,21 @@ export function PlanningSection() {
                   {FORMAT_OPTIONS.map((option) => {
                     const active = selectedFormat === option;
                     return (
-                      <button
+                      <motion.button
                         key={option}
                         type="button"
+                        whileHover={prefersReducedMotion ? undefined : { scale: 1.04 }}
+                        whileTap={prefersReducedMotion ? undefined : { scale: 0.96 }}
                         onClick={() => setSelectedFormat(option)}
                         aria-pressed={active}
-                        className={`rounded-full px-4 py-2 text-xs font-semibold transition-all sm:text-sm ${
+                        className={`rounded-full px-4 py-2 text-xs font-semibold transition-colors sm:text-sm ${
                           active
                             ? 'bg-teal text-cream shadow-sm'
                             : 'border border-sand-border bg-sand/70 text-ink hover:border-teal/50 hover:bg-sand'
                         }`}
                       >
                         {option}
-                      </button>
+                      </motion.button>
                     );
                   })}
                 </div>
@@ -173,15 +192,17 @@ export function PlanningSection() {
               </div>
 
               <div className="mt-5">
-                <a
-                  href={buildWhatsAppUrl(customMessage)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-teal px-6 py-3.5 text-sm font-semibold text-cream shadow-md transition-all hover:-translate-y-0.5 hover:bg-teal-dark hover:shadow-lg"
-                >
-                  Consultar minha data no WhatsApp
-                  <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                </a>
+                <MagneticButton className="w-full" strength={0.14}>
+                  <a
+                    href={buildWhatsAppUrl(customMessage)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn-shine inline-flex w-full items-center justify-center gap-2 rounded-full bg-teal px-6 py-3.5 text-sm font-semibold text-cream shadow-md transition-colors hover:bg-teal-dark hover:shadow-lg"
+                  >
+                    Consultar minha data no WhatsApp
+                    <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                  </a>
+                </MagneticButton>
                 <p className="mt-3 text-center text-xs text-muted">
                   A reserva é confirmada diretamente com a equipe.
                 </p>

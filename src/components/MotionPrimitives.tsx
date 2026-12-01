@@ -10,7 +10,7 @@ import {
 const EASE_CINEMA = [0.22, 1, 0.36, 1] as const;
 
 /* =========================================================================
-   1. KineticText — Animação 3D letra por letra (ou palavra por palavra)
+   1. KineticText — Animação 3D letra por letra (100% GPU: opacity/transform)
    ========================================================================= */
 interface KineticTextProps {
   text: string;
@@ -25,7 +25,7 @@ export function KineticText({
   text,
   className = '',
   delay = 0,
-  stagger = 0.028,
+  stagger = 0.026,
   inView = true,
   interactive = true,
 }: KineticTextProps) {
@@ -39,7 +39,7 @@ export function KineticText({
   let charCounter = 0;
 
   return (
-    <span className={`inline-block [perspective:900px] ${className}`}>
+    <span className="inline-block [perspective:900px]">
       {words.map((word, wIdx) => (
         <span key={`${word}-${wIdx}`} className="inline-block whitespace-nowrap">
           {Array.from(word).map((char, cIdx) => {
@@ -51,10 +51,9 @@ export function KineticText({
                 key={`${wIdx}-${cIdx}-${char}`}
                 initial={{
                   opacity: 0,
-                  y: 36,
-                  rotateX: -72,
-                  scale: 0.88,
-                  filter: 'blur(6px)',
+                  y: 28,
+                  rotateX: -65,
+                  scale: 0.9,
                 }}
                 {...(inView
                   ? {
@@ -63,9 +62,8 @@ export function KineticText({
                         y: 0,
                         rotateX: 0,
                         scale: 1,
-                        filter: 'blur(0px)',
                       },
-                      viewport: { once: true, amount: 0.25 },
+                      viewport: { once: true, amount: 0.2 },
                     }
                   : {
                       animate: {
@@ -73,7 +71,6 @@ export function KineticText({
                         y: 0,
                         rotateX: 0,
                         scale: 1,
-                        filter: 'blur(0px)',
                       },
                     })}
                 whileHover={
@@ -81,13 +78,12 @@ export function KineticText({
                     ? {
                         y: -5,
                         scale: 1.12,
-                        color: '#f3d58f',
-                        transition: { type: 'spring', stiffness: 460, damping: 16 },
+                        transition: { type: 'spring', stiffness: 440, damping: 16 },
                       }
                     : undefined
                 }
                 transition={{
-                  duration: 0.65,
+                  duration: 0.58,
                   delay: charDelay,
                   ease: EASE_CINEMA,
                 }}
@@ -188,7 +184,7 @@ export function TiltCard3D({
 }
 
 /* =========================================================================
-   3. MagneticButton — Atração magnética suave ao cursor + brilho deslizante
+   3. MagneticButton — Atração magnética suave ao cursor
    ========================================================================= */
 interface MagneticButtonProps {
   children: ReactNode;
@@ -199,7 +195,7 @@ interface MagneticButtonProps {
 export function MagneticButton({
   children,
   className = '',
-  strength = 0.26,
+  strength = 0.24,
 }: MagneticButtonProps) {
   const prefersReducedMotion = useReducedMotion();
   const ref = useRef<HTMLDivElement>(null);
@@ -251,8 +247,6 @@ const PARTICLES = [
   { left: '69%', top: '64%', size: 4.5, duration: 9.5, delay: 2.2 },
   { left: '79%', top: '28%', size: 6, duration: 8.1, delay: 1.3 },
   { left: '89%', top: '76%', size: 4, duration: 10.5, delay: 0.2 },
-  { left: '94%', top: '42%', size: 5, duration: 8.9, delay: 1.6 },
-  { left: '14%', top: '48%', size: 3.5, duration: 11.0, delay: 2.5 },
 ] as const;
 
 export function AmbientSunParticles() {
@@ -274,10 +268,10 @@ export function AmbientSunParticles() {
             height: p.size,
           }}
           animate={{
-            y: [0, -34, -8, -44, 0],
-            x: [0, 12, -10, 8, 0],
-            opacity: [0.15, 0.85, 0.35, 0.9, 0.15],
-            scale: [0.8, 1.35, 0.9, 1.25, 0.8],
+            y: [0, -32, -8, -40, 0],
+            x: [0, 10, -8, 6, 0],
+            opacity: [0.15, 0.8, 0.35, 0.85, 0.15],
+            scale: [0.85, 1.3, 0.9, 1.2, 0.85],
           }}
           transition={{
             duration: p.duration,
@@ -285,7 +279,7 @@ export function AmbientSunParticles() {
             repeat: Infinity,
             ease: 'easeInOut',
           }}
-          className="absolute rounded-full bg-gold-light shadow-[0_0_12px_rgba(243,213,143,0.9)]"
+          className="absolute rounded-full bg-gold-light shadow-[0_0_10px_rgba(243,213,143,0.85)]"
         />
       ))}
     </div>
@@ -321,15 +315,13 @@ export function CursorAura() {
     >
       <motion.div
         style={{ x, y }}
-        className="h-[360px] w-[360px] rounded-full opacity-30 blur-3xl"
-        animate={{ scale: [1, 1.08, 1] }}
-        transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
+        className="h-[360px] w-[360px] rounded-full opacity-28 blur-3xl will-change-transform"
       >
         <div
           className="h-full w-full rounded-full"
           style={{
             background:
-              'radial-gradient(circle, rgba(234,196,108,0.6) 0%, rgba(7,95,97,0.2) 45%, rgba(234,196,108,0) 70%)',
+              'radial-gradient(circle, rgba(234,196,108,0.58) 0%, rgba(7,95,97,0.18) 45%, rgba(234,196,108,0) 70%)',
           }}
         />
       </motion.div>

@@ -50,7 +50,7 @@ export function Hero({ onOpenPhoto }: HeroProps) {
   );
 
   const coverPhoto = PHOTOS[0];
-  const introDelay = prefersReducedMotion ? 0 : 1.95;
+  const introDelay = prefersReducedMotion ? 0 : 1.72;
 
   return (
     <section
@@ -153,9 +153,9 @@ export function Hero({ onOpenPhoto }: HeroProps) {
           </h1>
 
           <motion.p
-            initial={prefersReducedMotion ? false : { opacity: 0, y: 18, filter: 'blur(4px)' }}
-            animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-            transition={{ duration: 0.75, delay: introDelay + 0.72, ease: EASE_EDITORIAL }}
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.65, delay: introDelay + 0.62, ease: EASE_EDITORIAL }}
             className="mt-5 max-w-xl text-base leading-relaxed text-cream/90 sm:text-lg"
           >
             O primeiro convite vem da paisagem. Depois, você descobre a piscina cercada

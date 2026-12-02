@@ -9,7 +9,12 @@ import { GallerySection } from './components/GallerySection';
 import { PlanningSection } from './components/PlanningSection';
 import { FaqAndCta } from './components/FaqAndCta';
 import { PhotoLightbox } from './components/PhotoLightbox';
-import { CursorAura, MagneticButton } from './components/MotionPrimitives';
+import {
+  CinematicCursor,
+  CursorAura,
+  MagneticButton,
+} from './components/MotionPrimitives';
+import { SmoothScrollProvider } from './components/SmoothScrollProvider';
 import { ChristmasSnowfall } from './components/ChristmasAtmosphere';
 import { PHOTOS, buildWhatsAppUrl, type PhotoItem } from './data/siteData';
 
@@ -18,11 +23,13 @@ export function App() {
 
   return (
     <MotionConfig reducedMotion="user">
+      <SmoothScrollProvider />
       <IntroCurtain />
       <ChristmasSnowfall />
       <CursorAura />
+      <CinematicCursor />
 
-      <div className="min-h-screen bg-cream text-ink">
+      <div className="min-h-screen overflow-x-clip bg-cream text-ink">
         <Navbar />
 
         <main>

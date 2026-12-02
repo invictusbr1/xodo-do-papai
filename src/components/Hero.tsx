@@ -1,5 +1,12 @@
-import { useRef } from 'react';
-import { motion, useScroll, useTransform, useReducedMotion } from 'framer-motion';
+import { useRef, type MouseEvent } from 'react';
+import {
+  motion,
+  useMotionValue,
+  useScroll,
+  useSpring,
+  useTransform,
+  useReducedMotion,
+} from 'framer-motion';
 import {
   ArrowDown,
   ArrowUpRight,
@@ -16,6 +23,7 @@ import {
   KineticText,
   MagneticButton,
   TiltCard3D,
+  WaterSurfaceOverlay,
 } from './MotionPrimitives';
 
 interface HeroProps {
@@ -48,14 +56,46 @@ export function Hero({ onOpenPhoto }: HeroProps) {
     [0, 1],
     prefersReducedMotion ? [0, 0] : [0, -34]
   );
+  const editorialY = useTransform(
+    scrollYProgress,
+    [0, 1],
+    prefersReducedMotion ? [0, 0] : [0, 28]
+  );
+  const editorialOpacity = useTransform(
+    scrollYProgress,
+    [0, 0.85],
+    prefersReducedMotion ? [1, 1] : [1, 0.32]
+  );
+
+  // Parallax sutil de mouse nos raios solares (zero re-render)
+  const pointerX = useMotionValue(0);
+  const pointerY = useMotionValue(0);
+  const rayX = useSpring(pointerX, { stiffness: 60, damping: 24 });
+  const rayY = useSpring(pointerY, { stiffness: 60, damping: 24 });
+
+  const handleHeroPointerMove = (e: MouseEvent<HTMLElement>) => {
+    if (prefersReducedMotion || !heroRef.current) return;
+    const rect = heroRef.current.getBoundingClientRect();
+    const nx = (e.clientX - rect.left) / rect.width - 0.5;
+    const ny = (e.clientY - rect.top) / rect.height - 0.5;
+    pointerX.set(nx * -36);
+    pointerY.set(ny * -28);
+  };
+
+  const handleHeroPointerLeave = () => {
+    pointerX.set(0);
+    pointerY.set(0);
+  };
 
   const coverPhoto = PHOTOS[0];
-  const introDelay = prefersReducedMotion ? 0 : 1.72;
+  const introDelay = prefersReducedMotion ? 0 : 0.35;
 
   return (
     <section
       id="inicio"
       ref={heroRef}
+      onMouseMove={handleHeroPointerMove}
+      onMouseLeave={handleHeroPointerLeave}
       className="relative flex min-h-[88vh] w-full flex-col justify-center overflow-hidden bg-deep-brown px-4 py-12 text-cream sm:px-6 sm:py-16 lg:px-8 lg:py-20"
     >
       {/* Fundo ambiente cinematográfico */}
@@ -79,41 +119,49 @@ export function Hero({ onOpenPhoto }: HeroProps) {
         className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-br from-[#0e2a21]/92 via-[#2a1514]/80 to-[#4a121b]/75"
       />
 
-      {/* Raios solares/estrela de Natal em SVG vetorial puro (100% GPU, sem piscar) */}
-      <svg
-        viewBox="0 0 600 600"
+      {/* Raios solares/estrela de Natal em SVG vetorial puro (100% GPU + mouse parallax) */}
+      <motion.div
+        style={{ x: rayX, y: rayY }}
         aria-hidden="true"
-        className="animate-slow-spin pointer-events-none absolute -top-44 -right-32 z-10 h-[680px] w-[680px] opacity-20"
+        className="pointer-events-none absolute -top-44 -right-32 z-10 h-[680px] w-[680px] will-change-transform"
       >
-        <g transform="translate(300,300)" stroke="#f6dfa0" strokeLinecap="round">
-          {Array.from({ length: 16 }).map((_, i) => (
-            <line
-              key={i}
-              x1="0"
-              y1="-40"
-              x2="0"
-              y2={i % 2 === 0 ? '-265' : '-185'}
-              strokeWidth={i % 2 === 0 ? '2' : '1'}
-              strokeOpacity={i % 2 === 0 ? '0.65' : '0.35'}
-              transform={`rotate(${i * 22.5})`}
-            />
-          ))}
-        </g>
-      </svg>
+        <svg
+          viewBox="0 0 600 600"
+          className="animate-slow-spin h-full w-full opacity-22"
+        >
+          <g transform="translate(300,300)" stroke="#f6dfa0" strokeLinecap="round">
+            {Array.from({ length: 16 }).map((_, i) => (
+              <line
+                key={i}
+                x1="0"
+                y1="-40"
+                x2="0"
+                y2={i % 2 === 0 ? '-265' : '-185'}
+                strokeWidth={i % 2 === 0 ? '2' : '1'}
+                strokeOpacity={i % 2 === 0 ? '0.65' : '0.35'}
+                transform={`rotate(${i * 22.5})`}
+              />
+            ))}
+          </g>
+        </svg>
+      </motion.div>
 
       {/* Partículas douradas flutuantes */}
       <AmbientSunParticles />
 
       <div className="relative z-20 mx-auto grid w-full max-w-6xl items-center gap-10 lg:grid-cols-12 lg:gap-12">
-        {/* Coluna Editorial com Letras 3D Interativas */}
-        <div className="lg:col-span-6">
+        {/* Coluna Editorial com Letras 3D Interativas + profundidade no scroll */}
+        <motion.div
+          style={{ y: editorialY, opacity: editorialOpacity }}
+          className="lg:col-span-6 will-change-transform"
+        >
           <motion.div
             initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.65, delay: introDelay, ease: EASE_EDITORIAL }}
             className="mb-5 inline-flex flex-wrap items-center gap-2"
           >
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-cream/25 bg-cream/10 px-3.5 py-1.5 text-xs font-semibold tracking-wide text-cream backdrop-blur-md">
+            <span className="liquid-glass-dark inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold tracking-wide text-cream">
               <MapPin className="h-3.5 w-3.5 text-gold-light" aria-hidden="true" />
               {BRAND.locationShort}
             </span>
@@ -244,7 +292,7 @@ export function Hero({ onOpenPhoto }: HeroProps) {
             Para celebrar, reunir e aproveitar o tempo juntos. Consulte formatos, períodos
             e condições diretamente com a equipe.
           </motion.p>
-        </div>
+        </motion.div>
 
         {/* Foto Principal 4:5 Sem Corte dentro de TiltCard3D + Levitação Suave */}
         {coverPhoto && (
@@ -279,18 +327,20 @@ export function Hero({ onOpenPhoto }: HeroProps) {
               <TiltCard3D intensity={9} className="rounded-2xl">
                 <button
                   type="button"
+                  data-cursor="ampliar"
                   onClick={() => onOpenPhoto(coverPhoto)}
                   aria-label="Ampliar foto 01 de 12 em tela cheia"
                   className="group relative block w-full overflow-hidden rounded-2xl border border-gold/40 bg-deep-brown shadow-[0_28px_72px_rgba(0,0,0,0.6)]"
                 >
-                  <div className="aspect-[4/5] w-full overflow-hidden">
+                  <div className="relative aspect-[4/5] w-full overflow-hidden">
                     <img
                       src={coverPhoto.src}
                       alt={coverPhoto.alt}
                       loading="eager"
                       fetchPriority="high"
-                      className="h-full w-full object-contain brightness-[1.06] contrast-[1.08] saturate-[1.08] transition-transform duration-700 ease-out group-hover:scale-[1.02]"
+                      className="h-full w-full object-contain brightness-[1.06] contrast-[1.08] saturate-[1.08] transition-transform duration-500 ease-out group-hover:scale-[1.02]"
                     />
+                    <WaterSurfaceOverlay />
                   </div>
 
                   <span className="absolute right-3.5 bottom-3.5 inline-flex items-center gap-1.5 rounded-full bg-deep-brown/75 px-3.5 py-1.5 text-[11px] font-semibold text-cream backdrop-blur-md transition-colors group-hover:bg-gold group-hover:text-deep-brown">

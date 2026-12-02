@@ -17,9 +17,19 @@ export function IntroCurtain() {
 
     const timer = window.setTimeout(() => {
       setVisible(false);
-    }, 1700);
+    }, 650);
 
-    return () => window.clearTimeout(timer);
+    const dismiss = () => setVisible(false);
+    window.addEventListener('wheel', dismiss, { passive: true, once: true });
+    window.addEventListener('touchstart', dismiss, { passive: true, once: true });
+    window.addEventListener('pointerdown', dismiss, { passive: true, once: true });
+
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener('wheel', dismiss);
+      window.removeEventListener('touchstart', dismiss);
+      window.removeEventListener('pointerdown', dismiss);
+    };
   }, [visible]);
 
   return (
@@ -29,7 +39,7 @@ export function IntroCurtain() {
           key="christmas-sunrise-intro"
           initial={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.65, ease: 'easeOut' }}
+          transition={{ duration: 0.38, ease: 'easeOut' }}
           aria-hidden="true"
           className="fixed inset-0 z-50 flex flex-col items-center justify-center overflow-hidden bg-[#0c241d] px-6 text-cream"
         >

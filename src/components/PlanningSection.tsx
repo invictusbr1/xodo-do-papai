@@ -2,7 +2,12 @@ import { useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowUpRight, CalendarDays, MessageCircle, Users } from 'lucide-react';
 import { PLANNING_STEPS, buildWhatsAppUrl } from '../data/siteData';
-import { KineticText, MagneticButton, TiltCard3D } from './MotionPrimitives';
+import {
+  KineticText,
+  LiquidGlassSurface,
+  MagneticButton,
+  TiltCard3D,
+} from './MotionPrimitives';
 
 const FORMAT_OPTIONS = [
   '🎄 Natal / Confraternização',
@@ -76,37 +81,44 @@ export function PlanningSection() {
           {PLANNING_STEPS.map((step, idx) => (
             <motion.div
               key={step.number}
-              initial={prefersReducedMotion ? false : { opacity: 0, y: 28, rotateX: -12 }}
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 20, rotateX: -8 }}
               whileInView={{ opacity: 1, y: 0, rotateX: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.65, delay: idx * 0.12, ease: EASE }}
+              viewport={{ once: true, amount: 0.08 }}
+              transition={{ duration: 0.45, delay: idx * 0.06, ease: EASE }}
             >
               <TiltCard3D intensity={7} className="h-full rounded-2xl">
-                <div className="group h-full rounded-2xl border border-sage-border bg-cream/92 p-7 shadow-sm transition-shadow duration-300 hover:shadow-xl">
-                  <span className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-sage text-sm font-bold text-leaf transition-all duration-300 group-hover:scale-110 group-hover:bg-teal group-hover:text-cream">
+                <LiquidGlassSurface
+                  variant="light"
+                  className="group h-full rounded-2xl border border-sage-border bg-cream/90 p-7 transition-shadow duration-300 hover:shadow-xl"
+                >
+                  <span className="relative z-10 inline-flex h-11 w-11 items-center justify-center rounded-full bg-sage text-sm font-bold text-leaf transition-all duration-300 group-hover:scale-110 group-hover:bg-teal group-hover:text-cream">
                     {step.number}
                   </span>
-                  <h3 className="mt-5 font-display text-2xl font-semibold text-ink">
+                  <h3 className="relative z-10 mt-5 font-display text-2xl font-semibold text-ink">
                     {step.title}
                   </h3>
-                  <p className="mt-2.5 text-sm leading-relaxed text-muted">
+                  <p className="relative z-10 mt-2.5 text-sm leading-relaxed text-muted">
                     {step.description}
                   </p>
-                </div>
+                </LiquidGlassSurface>
               </TiltCard3D>
             </motion.div>
           ))}
         </div>
 
-        {/* Montador rápido de consulta para WhatsApp */}
+        {/* Montador rápido de consulta para WhatsApp com Liquid Glass */}
         <motion.div
           initial={prefersReducedMotion ? false : { opacity: 0, y: 28, scale: 0.98 }}
           whileInView={{ opacity: 1, y: 0, scale: 1 }}
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.7, ease: EASE }}
-          className="mt-10 rounded-3xl border border-sand-border bg-cream p-6 shadow-md sm:p-8 lg:p-10"
+          className="mt-10"
         >
-          <div className="grid gap-8 lg:grid-cols-12 lg:items-center">
+          <LiquidGlassSurface
+            variant="light"
+            className="rounded-3xl border border-sand-border bg-cream/94 p-6 sm:p-8 lg:p-10"
+          >
+          <div className="relative z-10 grid gap-8 lg:grid-cols-12 lg:items-center">
             <div className="lg:col-span-7">
               <p className="text-xs font-semibold tracking-[0.2em] text-ochre uppercase">
                 Atendimento direto com a equipe
@@ -131,17 +143,24 @@ export function PlanningSection() {
                       <motion.button
                         key={option}
                         type="button"
-                        whileHover={prefersReducedMotion ? undefined : { scale: 1.04 }}
+                        whileHover={prefersReducedMotion ? undefined : { scale: 1.03 }}
                         whileTap={prefersReducedMotion ? undefined : { scale: 0.96 }}
                         onClick={() => setSelectedFormat(option)}
                         aria-pressed={active}
-                        className={`rounded-full px-4 py-2 text-xs font-semibold transition-colors sm:text-sm ${
+                        className={`relative rounded-full px-4 py-2 text-xs font-semibold transition-colors sm:text-sm ${
                           active
-                            ? 'bg-teal text-cream shadow-sm'
+                            ? 'text-cream'
                             : 'border border-sand-border bg-sand/70 text-ink hover:border-teal/50 hover:bg-sand'
                         }`}
                       >
-                        {option}
+                        {active && (
+                          <motion.span
+                            layoutId="planning-format-pill"
+                            transition={{ type: 'spring', stiffness: 380, damping: 28 }}
+                            className="absolute inset-0 rounded-full bg-teal shadow-sm"
+                          />
+                        )}
+                        <span className="relative z-10">{option}</span>
                       </motion.button>
                     );
                   })}
@@ -210,6 +229,7 @@ export function PlanningSection() {
               </div>
             </div>
           </div>
+          </LiquidGlassSurface>
         </motion.div>
       </div>
     </section>

@@ -1,5 +1,11 @@
 import { useRef, useState } from 'react';
-import { motion, useScroll, useTransform, useReducedMotion } from 'framer-motion';
+import {
+  AnimatePresence,
+  motion,
+  useScroll,
+  useTransform,
+  useReducedMotion,
+} from 'framer-motion';
 import { ArrowUpRight, Expand } from 'lucide-react';
 import {
   CHAPTERS,
@@ -12,7 +18,9 @@ import {
   AmbientSunParticles,
   KineticText,
   MagneticButton,
+  ScrollParallaxImage,
   TiltCard3D,
+  WaterSurfaceOverlay,
 } from './MotionPrimitives';
 
 interface GallerySectionProps {
@@ -118,9 +126,17 @@ export function GallerySection({ onOpenPhoto }: GallerySectionProps) {
           </div>
         </div>
 
-        {/* Capítulos Fotográficos */}
-        <div className="mt-16 space-y-24">
-          {visibleChapters.map((chapter) => {
+        {/* Capítulos Fotográficos com transição coreografada entre filtros */}
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={activeTab}
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={prefersReducedMotion ? undefined : { opacity: 0, y: -12 }}
+            transition={{ duration: 0.35, ease: EASE }}
+            className="mt-16 space-y-24"
+          >
+            {visibleChapters.map((chapter) => {
             const chapterPhotos = PHOTOS.filter((p) => p.chapter === chapter.id);
 
             return (
@@ -189,8 +205,8 @@ export function GallerySection({ onOpenPhoto }: GallerySectionProps) {
                             ? false
                             : {
                                 opacity: 0,
-                                y: 34,
-                                clipPath: 'inset(12% 0% 12% 0% round 24px)',
+                                y: 22,
+                                clipPath: 'inset(6% 0% 6% 0% round 20px)',
                               }
                         }
                         whileInView={{
@@ -198,10 +214,10 @@ export function GallerySection({ onOpenPhoto }: GallerySectionProps) {
                           y: 0,
                           clipPath: 'inset(0% 0% 0% 0% round 16px)',
                         }}
-                        viewport={{ once: true, amount: 0.16 }}
+                        viewport={{ once: true, amount: 0.05 }}
                         transition={{
-                          duration: 0.85,
-                          delay: idx * 0.08,
+                          duration: 0.48,
+                          delay: idx * 0.04,
                           ease: EASE,
                         }}
                         className={colSpan}
@@ -210,22 +226,18 @@ export function GallerySection({ onOpenPhoto }: GallerySectionProps) {
                           <figure className="group h-full overflow-hidden rounded-2xl border border-sand-border/80 bg-sand/60 shadow-sm transition-shadow duration-300 hover:shadow-2xl">
                             <button
                               type="button"
+                              data-cursor="ampliar"
                               onClick={() => onOpenPhoto(photo)}
                               aria-label={`Ampliar foto ${photo.number}: ${photo.caption}`}
                               className="relative block w-full overflow-hidden text-left"
                             >
-                              <div className={`w-full overflow-hidden ${aspectClass}`}>
-                                <motion.img
-                                  initial={prefersReducedMotion ? false : { scale: 1.12 }}
-                                  whileInView={{ scale: 1 }}
-                                  viewport={{ once: true, amount: 0.16 }}
-                                  transition={{ duration: 1.15, ease: EASE }}
-                                  src={photo.src}
-                                  alt={photo.alt}
-                                  loading="lazy"
-                                  className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                                />
-                              </div>
+                              <ScrollParallaxImage
+                                src={photo.src}
+                                alt={photo.alt}
+                                aspectClass={aspectClass}
+                                range={isFeature ? 18 : 12}
+                              />
+                              {chapter.id === 'piscina' && <WaterSurfaceOverlay />}
 
                               <div
                                 aria-hidden="true"
@@ -290,7 +302,8 @@ export function GallerySection({ onOpenPhoto }: GallerySectionProps) {
               </div>
             );
           })}
-        </div>
+          </motion.div>
+        </AnimatePresence>
 
         {/* Fechamento da Galeria — Foto 12 / 12 (Entardecer com Parallax + Partículas) */}
         {sunsetPhoto && (

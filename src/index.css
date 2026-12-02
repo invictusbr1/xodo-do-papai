@@ -1,311 +1,55 @@
 @import "tailwindcss";
 
 @theme {
-  --color-cream: #f5efdf;
-  --color-sand: #efe7d6;
-  --color-sand-border: #d8c9ae;
-  --color-ink: #4b271b;
-  --color-brown: #68311f;
-  --color-deep-brown: #452217;
-  --color-muted: #6c5848;
-  --color-teal: #144d3c;
-  --color-teal-dark: #0d362a;
-  --color-sage: #dce7dc;
-  --color-sage-border: #bfd1bf;
-  --color-leaf: #2e5e3e;
-  --color-gold: #eac46c;
-  --color-gold-light: #f6dfa0;
-  --color-ochre: #965b13;
-  --color-crimson: #8f1d2c;
-  --color-crimson-dark: #6d1420;
-
-  --font-display: "Cormorant Garamond", Georgia, "Times New Roman", serif;
-  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-serif-display: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
 }
 
 @layer base {
   html {
-    scroll-behavior: smooth;
-    overflow-x: clip;
-    background-color: var(--color-cream);
-    color: var(--color-ink);
+    background-color: #0e1914;
+    color: #f6f1e7;
     font-family: var(--font-sans);
-    -webkit-font-smoothing: antialiased;
-    text-rendering: optimizeLegibility;
+    scroll-behavior: auto;
   }
 
   body {
     margin: 0;
-    overflow-x: clip;
-    background-color: var(--color-cream);
-    color: var(--color-ink);
+    overflow-x: hidden;
   }
 
-  ::selection {
-    background-color: var(--color-gold);
-    color: var(--color-deep-brown);
-  }
-
-  a:focus-visible,
-  button:focus-visible,
-  input:focus-visible,
-  select:focus-visible {
-    outline: 2px solid var(--color-crimson);
-    outline-offset: 3px;
+  section[id] {
+    scroll-margin-top: 72px;
   }
 }
 
-/* Marquee bidirecional contínuo */
-@keyframes marquee-scroll {
+.font-editorial {
+  font-family: var(--font-serif-display);
+}
+
+.font-mono-meta {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes marquee-slow {
   0% {
-    transform: translate3d(0%, 0, 0);
+    transform: translate3d(0, 0, 0);
   }
   100% {
     transform: translate3d(-50%, 0, 0);
   }
 }
 
-@keyframes marquee-reverse {
-  0% {
-    transform: translate3d(-50%, 0, 0);
-  }
-  100% {
-    transform: translate3d(0%, 0, 0);
-  }
-}
-
-.animate-marquee {
+.animate-marquee-slow {
   display: flex;
   width: max-content;
-  animation: marquee-scroll 30s linear infinite;
-}
-
-.animate-marquee-reverse {
-  display: flex;
-  width: max-content;
-  animation: marquee-reverse 38s linear infinite;
-}
-
-.marquee-wrapper:hover .animate-marquee,
-.marquee-wrapper:hover .animate-marquee-reverse {
-  animation-play-state: paused;
-}
-
-/* Neve suave 100% CSS GPU (zero flicker) */
-@keyframes snowfall {
-  0% {
-    transform: translate3d(0, -10vh, 0) rotate(0deg);
-    opacity: 0;
-  }
-  10% {
-    opacity: var(--flake-opacity, 0.75);
-  }
-  90% {
-    opacity: var(--flake-opacity, 0.75);
-  }
-  100% {
-    transform: translate3d(var(--flake-drift, 32px), 108vh, 0) rotate(360deg);
-    opacity: 0;
-  }
-}
-
-.snowflake {
-  animation: snowfall var(--flake-duration, 14s) linear var(--flake-delay, 0s) infinite;
-  will-change: transform, opacity;
-}
-
-/* Rotação suave de raios SVG (100% GPU, sem flicker) */
-@keyframes slow-spin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-.animate-slow-spin {
-  animation: slow-spin 36s linear infinite;
-  will-change: transform;
-}
-
-/* Luzinhas de Natal piscando suavemente */
-@keyframes fairy-glow {
-  0%,
-  100% {
-    opacity: 0.45;
-    transform: scale(0.92);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1.15);
-  }
-}
-
-.fairy-bulb {
-  animation: fairy-glow var(--bulb-duration, 3s) ease-in-out var(--bulb-delay, 0s) infinite;
-}
-
-/* Brilho dourado líquido correndo dentro das letras */
-@keyframes gold-shimmer {
-  0% {
-    background-position: 0% 50%;
-  }
-  50% {
-    background-position: 100% 50%;
-  }
-  100% {
-    background-position: 0% 50%;
-  }
-}
-
-.text-gold-shimmer {
-  padding-right: 0.06em;
-  background-image: linear-gradient(
-    110deg,
-    #eac46c 0%,
-    #fff5d6 30%,
-    #d49b3b 55%,
-    #fff0c2 78%,
-    #eac46c 100%
-  );
-  background-size: 240% auto;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  animation: gold-shimmer 5.5s ease-in-out infinite;
-}
-
-.text-ochre-shimmer {
-  padding-right: 0.06em;
-  background-image: linear-gradient(
-    110deg,
-    #8f1d2c 0%,
-    #d59a38 35%,
-    #8f1d2c 65%,
-    #e2b254 88%,
-    #8f1d2c 100%
-  );
-  background-size: 240% auto;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  animation: gold-shimmer 6s ease-in-out infinite;
-}
-
-/* Onda de brilho nos botões principais */
-@keyframes btn-shine {
-  0% {
-    transform: translateX(-140%) skewX(-18deg);
-  }
-  45%,
-  100% {
-    transform: translateX(240%) skewX(-18deg);
-  }
-}
-
-.btn-shine {
-  position: relative;
-  overflow: hidden;
-}
-
-.btn-shine::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  width: 45%;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    rgba(255, 255, 255, 0.36),
-    transparent
-  );
-  animation: btn-shine 4.2s ease-in-out infinite;
-  pointer-events: none;
-}
-
-/* Liquid Glass leve (sem backdrop-filter pesado em cards grandes para 60 FPS no Chrome) */
-.liquid-glass-dark {
-  position: relative;
-  background: linear-gradient(
-    135deg,
-    rgba(255, 248, 231, 0.14) 0%,
-    rgba(255, 248, 231, 0.05) 100%
-  );
-  border: 1px solid rgba(246, 223, 160, 0.24);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 248, 231, 0.28),
-    0 12px 28px -18px rgba(0, 0, 0, 0.45);
-}
-
-.liquid-glass-light {
-  position: relative;
-  overflow: hidden;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.72),
-    0 14px 32px -22px rgba(75, 39, 27, 0.22);
-}
-
-.liquid-glass-dark::before,
-.liquid-glass-light::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  opacity: var(--lg-active, 0);
-  transition: opacity 0.3s ease;
-}
-
-.liquid-glass-dark::before {
-  background: radial-gradient(
-    360px circle at var(--mx, 50%) var(--my, 50%),
-    rgba(246, 223, 160, 0.22),
-    transparent 62%
-  );
-}
-
-.liquid-glass-light::before {
-  background: radial-gradient(
-    420px circle at var(--mx, 50%) var(--my, 50%),
-    rgba(234, 196, 108, 0.26),
-    transparent 60%
-  );
-}
-
-/* Indicador de rolagem cinematográfico no Hero */
-@keyframes scroll-cue {
-  0% {
-    transform: translateY(-100%);
-    opacity: 0;
-  }
-  30%,
-  70% {
-    opacity: 1;
-  }
-  100% {
-    transform: translateY(140%);
-    opacity: 0;
-  }
-}
-
-.animate-scroll-cue {
-  animation: scroll-cue 2.1s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  animation: marquee-slow 32s linear infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-  .animate-marquee,
-  .animate-marquee-reverse,
-  .snowflake,
-  .animate-slow-spin,
-  .fairy-bulb,
-  .text-gold-shimmer,
-  .text-ochre-shimmer,
-  .btn-shine::after,
-  .animate-scroll-cue {
+  .animate-marquee-slow {
     animation: none;
   }
 }

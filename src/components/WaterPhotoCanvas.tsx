@@ -10,6 +10,10 @@ interface WaterPhotoCanvasProps {
   waterHorizonY?: number;
 }
 
+const SIM_W = 192;
+const SIM_H = 128;
+const DAMPING = 0.966;
+
 const VERTEX_SHADER = `
   attribute vec2 a_pos;
   attribute vec2 a_uv;
@@ -21,31 +25,24 @@ const VERTEX_SHADER = `
 `;
 
 /**
- * Physical Water Refraction Shader (GLSL) — ZERO overlay pintado por cima da foto.
- *
- * Como funciona:
- * 1. Isola exclusivamente os pixels da água turquesa/azul da piscina (abaixo da linha
- *    do horizonte da borda e filtrando cromaticamente madeira, tronco e folhas).
- * 2. Calcula um campo de altura físico (heightfield de ondas em perspectiva real)
- *    e deriva o vetor normal da superfície via gradiente (dH/dx, dH/dy).
- * 3. Refrata os pixels REAIS da foto (azulejos, sombras e reflexos já existentes)
- *    usando a normal da onda, com leve reflexão especular física de Fresnel.
- * 4. Gera perturbação física real ao passar o mouse sobre a água.
+ * Interactive Physical Water Ripple Shader (WebGL):
+ * - Em repouso (sem passar o mouse na água): 100% idêntica à foto original, sem movimento.
+ * - Ao passar o mouse ou clicar na piscina: a equação de onda 2D gera ondas físicas reais
+ *   que se propagam, cruzam e dissipam refratando os próprios azulejos e reflexos da água.
+ * - Restrito exclusivamente à água turquesa da piscina (céu, palmeiras, tronco e madeira intocados).
  */
 const FRAGMENT_SHADER = `
   precision highp float;
 
   uniform sampler2D u_tex;
-  uniform float u_time;
+  uniform sampler2D u_heightMap;
   uniform vec2 u_resolution;
   uniform vec2 u_texSize;
-  uniform vec2 u_mouse;
-  uniform float u_mouseStrength;
+  uniform vec2 u_simTexel;
   uniform float u_waterHorizonY;
 
   varying vec2 v_uv;
 
-  // Mapeia UV respeitando object-fit: cover
   vec2 coverUV(vec2 uv, vec2 res, vec2 texRes) {
     float canvasAspect = res.x / max(res.y, 1.0);
     float texAspect = texRes.x / max(texRes.y, 1.0);
@@ -58,58 +55,39 @@ const FRAGMENT_SHADER = `
     return (uv - 0.5) * scale + 0.5;
   }
 
-  // Detecta exclusivamente a água turquesa/azul da piscina (exclui madeira, tronco, folhas e céu)
   float isPoolWater(vec3 c, vec2 uv) {
-    float belowHorizon = smoothstep(u_waterHorizonY - 0.018, u_waterHorizonY + 0.025, uv.y);
-
-    // Água da piscina tem dominante azul/ciano clara (B > R e G > R)
+    float belowHorizon = smoothstep(u_waterHorizonY - 0.015, u_waterHorizonY + 0.02, uv.y);
     float bMinusR = c.b - c.r;
     float gMinusR = c.g - c.r;
     float chromaWater = smoothstep(0.055, 0.16, bMinusR) * smoothstep(0.02, 0.11, gMinusR);
-
-    // Reflexos brancos solares dentro da própria piscina (alta luminância e não-amarelados)
     float luma = dot(c, vec3(0.299, 0.587, 0.114));
     float brightRefl = smoothstep(0.70, 0.88, luma) * smoothstep(-0.015, 0.04, bMinusR);
-
-    // Exclui áreas muito escuras (tronco da palmeira e sombras sólidas fora d'água)
     float notDark = smoothstep(0.16, 0.30, luma);
-
     return clamp(max(chromaWater, brightRefl * 0.85) * belowHorizon * notDark, 0.0, 1.0);
   }
 
-  // Campo de altura físico de ondas (multi-frequência + perspectiva real)
-  float waveHeight(vec2 uv, float t) {
-    // Profundidade em perspectiva: 0 = fundo da piscina, 1 = primeiro plano
-    float depth = clamp((uv.y - u_waterHorizonY) / max(1.0 - u_waterHorizonY, 0.01), 0.0, 1.0);
-    float perspY = pow(depth, 0.72) * 14.0;
-    vec2 p = vec2(uv.x * (10.0 + (1.0 - depth) * 7.0), perspY);
-
-    float h = 0.0;
-    // Onda principal suave atravessando a piscina
-    h += sin(p.x * 1.45 + p.y * 1.85 - t * 1.65) * 0.42;
-    // Onda cruzada (interferência natural de piscina)
-    h += sin(p.x * -1.15 + p.y * 2.45 - t * 1.25 + 1.3) * 0.32;
-    // Micro-ondulações da brisa
-    h += sin(p.x * 3.10 + p.y * 4.20 + t * 2.15) * 0.16;
-    h += cos(p.x * 4.60 - p.y * 3.40 - t * 2.60) * 0.10;
-
-    // Perturbação física interativa seguindo o ponteiro na água
-    if (u_mouseStrength > 0.005) {
-      vec2 d = uv - u_mouse;
-      d.x *= (u_resolution.x / max(u_resolution.y, 1.0));
-      float dist = length(d);
-      float ripple = sin(dist * 58.0 - t * 6.0) * exp(-dist * 9.5);
-      h += ripple * 0.95 * u_mouseStrength;
-    }
-
-    return h;
+  float sampleHeight(vec2 uv) {
+    return (texture2D(u_heightMap, uv).r - 0.5) * 2.0;
   }
 
   void main() {
     vec2 uv = coverUV(v_uv, u_resolution, u_texSize);
     vec4 baseColor = texture2D(u_tex, uv);
 
-    // Máscara suavizada nas bordas para transição invisível entre água e azulejo/madeira
+    // Gradiente do campo de altura físico da onda (dH/dx, dH/dy)
+    float hL = sampleHeight(v_uv - vec2(u_simTexel.x, 0.0));
+    float hR = sampleHeight(v_uv + vec2(u_simTexel.x, 0.0));
+    float hU = sampleHeight(v_uv - vec2(0.0, u_simTexel.y));
+    float hD = sampleHeight(v_uv + vec2(0.0, u_simTexel.y));
+    vec2 grad = vec2(hR - hL, hD - hU);
+
+    // Se não houver onda ativa neste pixel, devolve a foto 100% original
+    if (dot(grad, grad) < 0.00001) {
+      gl_FragColor = baseColor;
+      return;
+    }
+
+    // Máscara suave garantindo que apenas a água da piscina sofra refração
     float m0 = isPoolWater(baseColor.rgb, uv);
     float m1 = isPoolWater(texture2D(u_tex, uv + vec2( 0.005,  0.0  )).rgb, uv);
     float m2 = isPoolWater(texture2D(u_tex, uv + vec2(-0.005,  0.0  )).rgb, uv);
@@ -122,39 +100,30 @@ const FRAGMENT_SHADER = `
       return;
     }
 
-    // Gradiente do campo de altura -> normal física real da superfície d'água
-    float eps = 0.0022;
-    float hC = waveHeight(uv, u_time);
-    float hX = waveHeight(uv + vec2(eps, 0.0), u_time);
-    float hY = waveHeight(uv + vec2(0.0, eps), u_time);
-    vec2 grad = vec2(hX - hC, hY - hC) / eps;
-
-    // Força de refração proporcional à perspectiva (mais sutil no fundo, mais nítida perto)
-    float depth = clamp((uv.y - u_waterHorizonY) / max(1.0 - u_waterHorizonY, 0.01), 0.0, 1.0);
-    float refractScale = mix(0.00018, 0.00042, depth) * waterMask;
-
-    vec2 offset = clamp(grad * refractScale, vec2(-0.012), vec2(0.012));
+    // Refração física dos pixels reais da piscina (azulejos + reflexos)
+    vec2 offset = clamp(grad * 0.028 * waterMask, vec2(-0.022), vec2(0.022));
     vec2 refractedUV = clamp(uv + offset, vec2(0.001), vec2(0.999));
 
-    // Proteção de borda: nunca puxa pixels de fora da água (tronco/madeira) para dentro da piscina
     vec4 refractedSample = texture2D(u_tex, refractedUV);
     float targetIsWater = isPoolWater(refractedSample.rgb, refractedUV);
-    float safeMix = smoothstep(0.08, 0.45, targetIsWater) * waterMask;
+    float safeMix = smoothstep(0.06, 0.35, targetIsWater) * waterMask;
 
-    // Leve dispersão cromática física na refração da água cristalina
-    vec2 chromaOff = offset * 0.22;
-    float rCh = texture2D(u_tex, clamp(refractedUV + chromaOff, vec2(0.001), vec2(0.999))).r;
+    // Micro-dispersão cromática realista da água cristalina
+    vec2 chroma = offset * 0.18;
+    float rCh = texture2D(u_tex, clamp(refractedUV + chroma, vec2(0.001), vec2(0.999))).r;
     float gCh = refractedSample.g;
-    float bCh = texture2D(u_tex, clamp(refractedUV - chromaOff, vec2(0.001), vec2(0.999))).b;
+    float bCh = texture2D(u_tex, clamp(refractedUV - chroma, vec2(0.001), vec2(0.999))).b;
     vec3 refractedRGB = vec3(rCh, gCh, bCh);
 
     vec3 finalRGB = mix(baseColor.rgb, refractedRGB, safeMix);
 
-    // Reflexo especular físico de Fresnel na crista real da onda (zero overlay!)
-    vec3 normal = normalize(vec3(-grad.x * 0.045, -grad.y * 0.045, 1.0));
-    vec3 sunDir = normalize(vec3(-0.35, -0.55, 0.76));
-    float spec = pow(max(dot(normal, sunDir), 0.0), 42.0);
-    finalRGB += vec3(0.92, 0.98, 1.0) * spec * 0.22 * safeMix;
+    // Iluminação especular física na inclinação da onda (luz solar real batendo na crista)
+    vec3 normal = normalize(vec3(-grad.x * 2.4, -grad.y * 2.4, 1.0));
+    vec3 sunDir = normalize(vec3(-0.32, -0.52, 0.79));
+    float spec = pow(max(dot(normal, sunDir), 0.0), 28.0);
+    float diffuseRipple = clamp(dot(grad, vec2(-0.45, -0.65)), -0.18, 0.24);
+
+    finalRGB += vec3(0.88, 0.97, 1.0) * (spec * 0.32 + diffuseRipple * 0.18) * safeMix;
 
     gl_FragColor = vec4(finalRGB, baseColor.a);
   }
@@ -184,8 +153,40 @@ export function WaterPhotoCanvas({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [webglReady, setWebglReady] = useState(false);
 
-  const mouseRef = useRef({ x: 0.5, y: 0.8, strength: 0, target: 0 });
-  const inViewRef = useRef(false);
+  // Buffers da equação de onda 2D + controle de energia (pausa em repouso = 0% CPU/GPU)
+  const simRef = useRef({
+    bufA: new Float32Array(SIM_W * SIM_H),
+    bufB: new Float32Array(SIM_W * SIM_H),
+    texData: new Uint8Array(SIM_W * SIM_H),
+    active: false,
+    lastX: -1,
+    lastY: -1,
+    wake: () => {},
+  });
+
+  const disturbAt = (nx: number, ny: number, radius: number, strength: number) => {
+    // Só perturba se o mouse estiver na região da piscina (abaixo da borda)
+    if (ny < waterHorizonY - 0.02) return;
+    const sim = simRef.current;
+    const cx = Math.floor(nx * SIM_W);
+    const cy = Math.floor(ny * SIM_H);
+    const r2 = radius * radius;
+
+    for (let y = Math.max(1, cy - radius); y < Math.min(SIM_H - 1, cy + radius); y++) {
+      for (let x = Math.max(1, cx - radius); x < Math.min(SIM_W - 1, cx + radius); x++) {
+        const dx = x - cx;
+        const dy = y - cy;
+        const d2 = dx * dx + dy * dy;
+        if (d2 < r2) {
+          const falloff = Math.cos((Math.sqrt(d2) / radius) * (Math.PI * 0.5));
+          const idx = y * SIM_W + x;
+          sim.bufA[idx] = (sim.bufA[idx] ?? 0) - strength * falloff;
+        }
+      }
+    }
+    sim.active = true;
+    sim.wake();
+  };
 
   useEffect(() => {
     if (prefersReducedMotion) return;
@@ -237,19 +238,44 @@ export function WaterPhotoCanvas({
     gl.vertexAttribPointer(aUv, 2, gl.FLOAT, false, 16, 8);
 
     const uTex = gl.getUniformLocation(program, 'u_tex');
-    const uTime = gl.getUniformLocation(program, 'u_time');
+    const uHeightMap = gl.getUniformLocation(program, 'u_heightMap');
     const uRes = gl.getUniformLocation(program, 'u_resolution');
     const uTexSize = gl.getUniformLocation(program, 'u_texSize');
-    const uMouse = gl.getUniformLocation(program, 'u_mouse');
-    const uMouseStrength = gl.getUniformLocation(program, 'u_mouseStrength');
+    const uSimTexel = gl.getUniformLocation(program, 'u_simTexel');
     const uWaterHorizonY = gl.getUniformLocation(program, 'u_waterHorizonY');
 
-    const texture = gl.createTexture();
-    gl.bindTexture(gl.TEXTURE_2D, texture);
+    // Textura 0: Foto real da piscina
+    const photoTex = gl.createTexture();
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, photoTex);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+
+    // Textura 1: Heightfield 2D da equação de onda (192x128 LUMINANCE)
+    const heightTex = gl.createTexture();
+    gl.activeTexture(gl.TEXTURE1);
+    gl.bindTexture(gl.TEXTURE_2D, heightTex);
+    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+
+    const sim = simRef.current;
+    sim.texData.fill(128);
+    gl.texImage2D(
+      gl.TEXTURE_2D,
+      0,
+      gl.LUMINANCE,
+      SIM_W,
+      SIM_H,
+      0,
+      gl.LUMINANCE,
+      gl.UNSIGNED_BYTE,
+      sim.texData
+    );
 
     let destroyed = false;
     let rafId = 0;
@@ -257,9 +283,20 @@ export function WaterPhotoCanvas({
     let texH = 1;
     let loaded = false;
 
+    const drawScene = () => {
+      if (!loaded || destroyed) return;
+      gl.useProgram(program);
+      gl.uniform1i(uTex, 0);
+      gl.uniform1i(uHeightMap, 1);
+      gl.uniform2f(uRes, canvas.width, canvas.height);
+      gl.uniform2f(uTexSize, texW, texH);
+      gl.uniform2f(uSimTexel, 1 / SIM_W, 1 / SIM_H);
+      gl.uniform1f(uWaterHorizonY, waterHorizonY);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    };
+
     const resize = () => {
       if (!canvas || !container) return;
-      // Limita DPR a 1.5 para manter 60 FPS constantes no Chrome desktop
       const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       const rect = container.getBoundingClientRect();
       const w = Math.max(1, Math.round(rect.width * dpr));
@@ -269,53 +306,100 @@ export function WaterPhotoCanvas({
         canvas.height = h;
       }
       gl.viewport(0, 0, canvas.width, canvas.height);
+      drawScene();
     };
 
     const ro = new ResizeObserver(resize);
     ro.observe(container);
     resize();
 
-    const startTime = performance.now();
+    const stepSimulation = () => {
+      const { bufA, bufB, texData } = sim;
+      let maxEnergy = 0;
 
-    const renderFrame = (now: number) => {
-      if (destroyed || !inViewRef.current) {
+      for (let y = 1; y < SIM_H - 1; y++) {
+        const row = y * SIM_W;
+        for (let x = 1; x < SIM_W - 1; x++) {
+          const i = row + x;
+          const next =
+            (((bufA[i - 1] ?? 0) +
+              (bufA[i + 1] ?? 0) +
+              (bufA[i - SIM_W] ?? 0) +
+              (bufA[i + SIM_W] ?? 0)) *
+              0.5 -
+              (bufB[i] ?? 0)) *
+            DAMPING;
+          bufB[i] = next;
+          const absVal = next < 0 ? -next : next;
+          if (absVal > maxEnergy) maxEnergy = absVal;
+
+          // Mapeia [-1, 1] -> [0, 255] com centro em 128
+          const byteVal = 128 + next * 127;
+          texData[i] = byteVal < 0 ? 0 : byteVal > 255 ? 255 : byteVal;
+        }
+      }
+
+      // Ping-pong swap
+      sim.bufA = bufB;
+      sim.bufB = bufA;
+
+      gl.activeTexture(gl.TEXTURE1);
+      gl.bindTexture(gl.TEXTURE_2D, heightTex);
+      gl.texSubImage2D(
+        gl.TEXTURE_2D,
+        0,
+        0,
+        0,
+        SIM_W,
+        SIM_H,
+        gl.LUMINANCE,
+        gl.UNSIGNED_BYTE,
+        texData
+      );
+
+      return maxEnergy;
+    };
+
+    const tick = () => {
+      if (destroyed) {
         rafId = 0;
         return;
       }
-      rafId = window.requestAnimationFrame(renderFrame);
-      if (!loaded) return;
+      const energy = stepSimulation();
+      drawScene();
 
-      const elapsed = (now - startTime) * 0.001;
-      const m = mouseRef.current;
-      m.strength += (m.target - m.strength) * 0.08;
+      // Pausa automaticamente quando as ondas se dissipam (0% uso de CPU/GPU em repouso!)
+      if (energy < 0.0025) {
+        sim.active = false;
+        sim.bufA.fill(0);
+        sim.bufB.fill(0);
+        sim.texData.fill(128);
+        gl.activeTexture(gl.TEXTURE1);
+        gl.bindTexture(gl.TEXTURE_2D, heightTex);
+        gl.texSubImage2D(
+          gl.TEXTURE_2D,
+          0,
+          0,
+          0,
+          SIM_W,
+          SIM_H,
+          gl.LUMINANCE,
+          gl.UNSIGNED_BYTE,
+          sim.texData
+        );
+        drawScene();
+        rafId = 0;
+        return;
+      }
 
-      gl.useProgram(program);
-      gl.uniform1i(uTex, 0);
-      gl.uniform1f(uTime, elapsed);
-      gl.uniform2f(uRes, canvas.width, canvas.height);
-      gl.uniform2f(uTexSize, texW, texH);
-      gl.uniform2f(uMouse, m.x, m.y);
-      gl.uniform1f(uMouseStrength, m.strength);
-      gl.uniform1f(uWaterHorizonY, waterHorizonY);
-
-      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      rafId = window.requestAnimationFrame(tick);
     };
 
-    const startLoop = () => {
-      if (!rafId && !destroyed && inViewRef.current) {
-        rafId = window.requestAnimationFrame(renderFrame);
+    sim.wake = () => {
+      if (!rafId && !destroyed && loaded) {
+        rafId = window.requestAnimationFrame(tick);
       }
     };
-
-    const io = new IntersectionObserver(
-      (entries) => {
-        const visible = entries[0]?.isIntersecting ?? false;
-        inViewRef.current = visible;
-        if (visible) startLoop();
-      },
-      { rootMargin: '100px' }
-    );
-    io.observe(container);
 
     const img = new Image();
     img.crossOrigin = 'anonymous';
@@ -323,20 +407,22 @@ export function WaterPhotoCanvas({
       if (destroyed) return;
       texW = img.naturalWidth || 1;
       texH = img.naturalHeight || 1;
-      gl.bindTexture(gl.TEXTURE_2D, texture);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, photoTex);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
       loaded = true;
       setWebglReady(true);
-      startLoop();
+      drawScene();
     };
     img.src = src;
 
     return () => {
       destroyed = true;
+      sim.wake = () => {};
       if (rafId) window.cancelAnimationFrame(rafId);
       ro.disconnect();
-      io.disconnect();
-      gl.deleteTexture(texture);
+      gl.deleteTexture(photoTex);
+      gl.deleteTexture(heightTex);
       gl.deleteBuffer(buffer);
       gl.deleteProgram(program);
       gl.deleteShader(vs);
@@ -345,15 +431,31 @@ export function WaterPhotoCanvas({
   }, [src, waterHorizonY, prefersReducedMotion]);
 
   const handleMouseMove = (e: MouseEvent<HTMLDivElement>) => {
-    if (!containerRef.current) return;
+    if (prefersReducedMotion || !containerRef.current) return;
     const rect = containerRef.current.getBoundingClientRect();
-    mouseRef.current.x = (e.clientX - rect.left) / Math.max(rect.width, 1);
-    mouseRef.current.y = (e.clientY - rect.top) / Math.max(rect.height, 1);
-    mouseRef.current.target = 1;
+    const nx = (e.clientX - rect.left) / Math.max(rect.width, 1);
+    const ny = (e.clientY - rect.top) / Math.max(rect.height, 1);
+
+    const sim = simRef.current;
+    if (sim.lastX >= 0 && sim.lastY >= 0) {
+      const dx = nx - sim.lastX;
+      const dy = ny - sim.lastY;
+      const dist = Math.hypot(dx, dy);
+      const steps = Math.min(6, Math.max(1, Math.ceil(dist * 32)));
+      for (let s = 1; s <= steps; s++) {
+        const t = s / steps;
+        disturbAt(sim.lastX + dx * t, sim.lastY + dy * t, 4, 0.34);
+      }
+    } else {
+      disturbAt(nx, ny, 4, 0.38);
+    }
+    sim.lastX = nx;
+    sim.lastY = ny;
   };
 
   const handleMouseLeave = () => {
-    mouseRef.current.target = 0;
+    simRef.current.lastX = -1;
+    simRef.current.lastY = -1;
   };
 
   return (

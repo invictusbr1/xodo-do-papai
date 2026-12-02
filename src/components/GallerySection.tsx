@@ -20,8 +20,8 @@ import {
   MagneticButton,
   ScrollParallaxImage,
   TiltCard3D,
-  WaterSurfaceOverlay,
 } from './MotionPrimitives';
+import { WaterPhotoCanvas } from './WaterPhotoCanvas';
 
 interface GallerySectionProps {
   onOpenPhoto: (photo: PhotoItem) => void;
@@ -231,13 +231,26 @@ export function GallerySection({ onOpenPhoto }: GallerySectionProps) {
                               aria-label={`Ampliar foto ${photo.number}: ${photo.caption}`}
                               className="relative block w-full overflow-hidden text-left"
                             >
-                              <ScrollParallaxImage
-                                src={photo.src}
-                                alt={photo.alt}
-                                aspectClass={aspectClass}
-                                range={isFeature ? 18 : 12}
-                              />
-                              {chapter.id === 'piscina' && <WaterSurfaceOverlay />}
+                              {chapter.id === 'piscina' ? (
+                                <div className={`w-full overflow-hidden ${aspectClass}`}>
+                                  <WaterPhotoCanvas
+                                    src={photo.src}
+                                    alt={photo.alt}
+                                    objectFit="cover"
+                                    loading="lazy"
+                                    intensity={1.05}
+                                    waterStartY={0.24}
+                                    className="transition-transform duration-500 ease-out group-hover:scale-105"
+                                  />
+                                </div>
+                              ) : (
+                                <ScrollParallaxImage
+                                  src={photo.src}
+                                  alt={photo.alt}
+                                  aspectClass={aspectClass}
+                                  range={isFeature ? 18 : 12}
+                                />
+                              )}
 
                               <div
                                 aria-hidden="true"

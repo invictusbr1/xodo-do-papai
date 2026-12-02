@@ -23,8 +23,8 @@ import {
   KineticText,
   MagneticButton,
   TiltCard3D,
-  WaterSurfaceOverlay,
 } from './MotionPrimitives';
+import { WaterPhotoCanvas } from './WaterPhotoCanvas';
 
 interface HeroProps {
   onOpenPhoto: (photo: PhotoItem) => void;
@@ -333,14 +333,16 @@ export function Hero({ onOpenPhoto }: HeroProps) {
                   className="group relative block w-full overflow-hidden rounded-2xl border border-gold/40 bg-deep-brown shadow-[0_28px_72px_rgba(0,0,0,0.6)]"
                 >
                   <div className="relative aspect-[4/5] w-full overflow-hidden">
-                    <img
+                    <WaterPhotoCanvas
                       src={coverPhoto.src}
                       alt={coverPhoto.alt}
+                      objectFit="contain"
                       loading="eager"
                       fetchPriority="high"
-                      className="h-full w-full object-contain brightness-[1.06] contrast-[1.08] saturate-[1.08] transition-transform duration-500 ease-out group-hover:scale-[1.02]"
+                      intensity={1.15}
+                      waterStartY={0.26}
+                      className="brightness-[1.06] contrast-[1.08] saturate-[1.08] transition-transform duration-500 ease-out group-hover:scale-[1.02]"
                     />
-                    <WaterSurfaceOverlay />
                   </div>
 
                   <span className="absolute right-3.5 bottom-3.5 inline-flex items-center gap-1.5 rounded-full bg-deep-brown/75 px-3.5 py-1.5 text-[11px] font-semibold text-cream backdrop-blur-md transition-colors group-hover:bg-gold group-hover:text-deep-brown">

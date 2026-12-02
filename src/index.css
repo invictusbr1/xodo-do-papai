@@ -297,97 +297,6 @@
   animation: scroll-cue 2.1s cubic-bezier(0.22, 1, 0.36, 1) infinite;
 }
 
-/* Animação realista e leve na água da piscina (100% GPU: transform + opacity) */
-@keyframes water-caustics-a {
-  0% {
-    transform: translate3d(-4%, 0%, 0) scale(1.06);
-  }
-  50% {
-    transform: translate3d(4%, -2.5%, 0) scale(1.1);
-  }
-  100% {
-    transform: translate3d(-4%, 0%, 0) scale(1.06);
-  }
-}
-
-@keyframes water-caustics-b {
-  0% {
-    transform: translate3d(5%, -2%, 0) scale(1.08);
-  }
-  50% {
-    transform: translate3d(-5%, 2%, 0) scale(1.04);
-  }
-  100% {
-    transform: translate3d(5%, -2%, 0) scale(1.08);
-  }
-}
-
-@keyframes water-wave-sheen {
-  0% {
-    transform: translate3d(-35%, 0, 0) skewX(-16deg);
-    opacity: 0;
-  }
-  25% {
-    opacity: 0.55;
-  }
-  75% {
-    opacity: 0.45;
-  }
-  100% {
-    transform: translate3d(135%, 0, 0) skewX(-16deg);
-    opacity: 0;
-  }
-}
-
-@keyframes water-sparkle {
-  0%,
-  100% {
-    opacity: 0.15;
-    transform: scale(0.7);
-  }
-  50% {
-    opacity: 0.95;
-    transform: scale(1.35);
-  }
-}
-
-.water-mask {
-  -webkit-mask-image: linear-gradient(
-    to bottom,
-    transparent 24%,
-    rgba(0, 0, 0, 0.55) 48%,
-    rgba(0, 0, 0, 1) 74%,
-    rgba(0, 0, 0, 0.92) 100%
-  );
-  mask-image: linear-gradient(
-    to bottom,
-    transparent 24%,
-    rgba(0, 0, 0, 0.55) 48%,
-    rgba(0, 0, 0, 1) 74%,
-    rgba(0, 0, 0, 0.92) 100%
-  );
-}
-
-.water-caustics-1 {
-  animation: water-caustics-a 7.5s ease-in-out infinite;
-  will-change: transform;
-}
-
-.water-caustics-2 {
-  animation: water-caustics-b 10.5s ease-in-out infinite;
-  will-change: transform;
-}
-
-.water-sheen {
-  animation: water-wave-sheen 6.5s ease-in-out infinite;
-  will-change: transform, opacity;
-}
-
-.water-sparkle {
-  animation: water-sparkle var(--sp-dur, 3.2s) ease-in-out var(--sp-delay, 0s) infinite;
-  will-change: transform, opacity;
-}
-
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -400,11 +309,7 @@
   .text-gold-shimmer,
   .text-ochre-shimmer,
   .btn-shine::after,
-  .animate-scroll-cue,
-  .water-caustics-1,
-  .water-caustics-2,
-  .water-sheen,
-  .water-sparkle {
+  .animate-scroll-cue {
     animation: none;
   }
 }

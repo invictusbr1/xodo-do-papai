@@ -18,7 +18,6 @@ import {
   AmbientSunParticles,
   KineticText,
   MagneticButton,
-  ScrollParallaxImage,
   TiltCard3D,
 } from './MotionPrimitives';
 import { WaterPhotoCanvas } from './WaterPhotoCanvas';
@@ -231,25 +230,25 @@ export function GallerySection({ onOpenPhoto }: GallerySectionProps) {
                               aria-label={`Ampliar foto ${photo.number}: ${photo.caption}`}
                               className="relative block w-full overflow-hidden text-left"
                             >
-                              {chapter.id === 'piscina' ? (
+                              {photo.id === 'piscina-palmeiras' ? (
                                 <div className={`w-full overflow-hidden ${aspectClass}`}>
                                   <WaterPhotoCanvas
                                     src={photo.src}
                                     alt={photo.alt}
-                                    objectFit="cover"
-                                    loading="lazy"
-                                    intensity={1.05}
-                                    waterStartY={0.24}
-                                    className="transition-transform duration-500 ease-out group-hover:scale-105"
+                                    loading="eager"
+                                    waterHorizonY={0.635}
+                                    className="transition-transform duration-500 ease-out group-hover:scale-[1.03]"
                                   />
                                 </div>
                               ) : (
-                                <ScrollParallaxImage
-                                  src={photo.src}
-                                  alt={photo.alt}
-                                  aspectClass={aspectClass}
-                                  range={isFeature ? 18 : 12}
-                                />
+                                <div className={`w-full overflow-hidden ${aspectClass}`}>
+                                  <img
+                                    src={photo.src}
+                                    alt={photo.alt}
+                                    loading="lazy"
+                                    className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                                  />
+                                </div>
                               )}
 
                               <div

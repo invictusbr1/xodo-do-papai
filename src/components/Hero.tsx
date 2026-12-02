@@ -24,7 +24,6 @@ import {
   MagneticButton,
   TiltCard3D,
 } from './MotionPrimitives';
-import { WaterPhotoCanvas } from './WaterPhotoCanvas';
 
 interface HeroProps {
   onOpenPhoto: (photo: PhotoItem) => void;
@@ -46,15 +45,10 @@ export function Hero({ onOpenPhoto }: HeroProps) {
     offset: ['start start', 'end start'],
   });
 
-  const bgY = useTransform(
-    scrollYProgress,
-    [0, 1],
-    prefersReducedMotion ? ['0%', '0%'] : ['0%', '18%']
-  );
   const photoY = useTransform(
     scrollYProgress,
     [0, 1],
-    prefersReducedMotion ? [0, 0] : [0, -34]
+    prefersReducedMotion ? [0, 0] : [0, -24]
   );
   const editorialY = useTransform(
     scrollYProgress,
@@ -98,19 +92,18 @@ export function Hero({ onOpenPhoto }: HeroProps) {
       onMouseLeave={handleHeroPointerLeave}
       className="relative flex min-h-[88vh] w-full flex-col justify-center overflow-hidden bg-deep-brown px-4 py-12 text-cream sm:px-6 sm:py-16 lg:px-8 lg:py-20"
     >
-      {/* Fundo ambiente cinematográfico */}
+      {/* Fundo ambiente cinematográfico (estático com blur leve para 60 FPS no Chrome) */}
       {coverPhoto && (
-        <motion.div
-          style={{ y: bgY }}
+        <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-0 scale-110"
+          className="pointer-events-none absolute inset-0 z-0 scale-105"
         >
           <img
             src={coverPhoto.src}
             alt=""
-            className="h-full w-full object-cover object-center opacity-35 blur-2xl saturate-125"
+            className="h-full w-full object-cover object-center opacity-30 blur-md saturate-125"
           />
-        </motion.div>
+        </div>
       )}
 
       {/* Gradiente natalino quente profundo (verde-pinheiro + bordô + dourado) */}
@@ -333,15 +326,12 @@ export function Hero({ onOpenPhoto }: HeroProps) {
                   className="group relative block w-full overflow-hidden rounded-2xl border border-gold/40 bg-deep-brown shadow-[0_28px_72px_rgba(0,0,0,0.6)]"
                 >
                   <div className="relative aspect-[4/5] w-full overflow-hidden">
-                    <WaterPhotoCanvas
+                    <img
                       src={coverPhoto.src}
                       alt={coverPhoto.alt}
-                      objectFit="contain"
                       loading="eager"
                       fetchPriority="high"
-                      intensity={1.15}
-                      waterStartY={0.26}
-                      className="brightness-[1.06] contrast-[1.08] saturate-[1.08] transition-transform duration-500 ease-out group-hover:scale-[1.02]"
+                      className="h-full w-full object-contain brightness-[1.06] contrast-[1.08] saturate-[1.08] transition-transform duration-500 ease-out group-hover:scale-[1.02]"
                     />
                   </div>
 
